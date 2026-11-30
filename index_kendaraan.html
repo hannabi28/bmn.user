@@ -159,9 +159,9 @@
     .signature-preview img { max-height: 57px; max-width: 100%; }
     .ttd-pengirim-label { display: block; position: relative; left: 8mm; text-align: center; font-family: Arial, sans-serif; font-size: 12px; color: #111; font-weight: normal; margin: 6px 0 2px; letter-spacing: normal; min-height: 18px; }
     .ttd-manual { min-height: 18px; }
-    .signature-preview .ttd-pengirim-label:not(.ttd-manual) { margin: 36px 0 0; }
-    .signature-preview .ttd-pengirim-label:not(.ttd-manual) + .line { height: 36px; margin: 0; }
-    .signature-preview .ttd-pengirim-label:not(.ttd-manual) + .line img { max-height: 32px; }
+    .signature-preview .ttd-pengirim-label { margin: 36px 0 0; }
+    .signature-preview .ttd-pengirim-label + .line { height: 36px; margin: 0; }
+    .signature-preview .ttd-pengirim-label + .line img { max-height: 32px; }
     .bast-signature-preview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .bast-signature-preview .signature-role { display: inline-block; min-height: 3em; }
     .bast-signature-preview > div:last-child { grid-column: 1 / -1; width: 50%; justify-self: center; }
@@ -1175,10 +1175,13 @@
       const n = name.split(',')[0].replace(/[^a-z0-9]/gi, '').toLowerCase();
       return INTERNAL_SIGNATORIES.some(s => s.replace(/[^a-z0-9]/gi, '').toLowerCase() === n);
     }
-    function ttdTag(name) {
+    function ttdTag(name, partyNumber = null) {
+      const formula = Number.isInteger(partyNumber)
+        ? '${ttd_pengirim' + partyNumber + '}'
+        : '${ttd_pengirim}';
       return isInternalSignatory(name)
-        ? `<div class="ttd-pengirim-label">$(ttd_pengirim)</div>`
-        : `<div class="ttd-pengirim-label ttd-manual">&nbsp;</div>`;
+        ? `<div class="ttd-pengirim-label">${formula}</div>`
+        : `<div class="ttd-pengirim-label ttd-manual" aria-hidden="true">&nbsp;</div>`;
     }
     // ────────────────────────────────────────────────────────────────────────
 
@@ -1234,7 +1237,7 @@
           <p>Dalam hal ini bertindak selaku peminjam kendaraan dinas operasional/fungsional, selanjutnya disebut <b>Pihak Kedua</b>.</p>
           <p>Menyatakan akan melanjutkan peminjaman kendaraan dinas operasional/fungsional sebagaimana tertuang dalam Berita Acara Serah Terima Peminjaman Kendaraan Dinas Operasional/Fungsional (BAST Peminjaman) Nomor ${escapeHtml(text(data.nomorPeminjaman))} tanggal ${escapeHtml(formatIndonesianDate(text(data.tanggalLama)))}, yang merupakan dokumen yang tidak terpisahkan dari formulir perpanjangan ini. Seluruh ketentuan, hak, dan kewajiban sebagaimana tercantum dalam BAST Peminjaman dimaksud tetap berlaku dan mengikat selama masa perpanjangan.</p>
           <p>Demikian Formulir Perpanjangan Peminjaman Kendaraan Dinas Operasional/Fungsional ini dibuat sebagai dasar perpanjangan peminjaman dan pengendalian terhadap penggunaan kendaraan dinas operasional/fungsional untuk digunakan sebagaimana mestinya.</p>
-          <div class="signature-preview extension-signature-preview"><div>Pihak Pertama<br>Penanggung Jawab${ttdTag(firstParty)}<div class="line" id="extensionPreviewOne"></div><b>${escapeHtml(firstParty)}</b><br>NIP. ${escapeHtml(firstPartyNip)}</div><div>Pihak Kedua<br>Peminjam${ttdTag(secondParty)}<div class="line" id="extensionPreviewTwo"></div><b>${escapeHtml(secondParty)}</b><br>NIP. ${escapeHtml(secondPartyNip)}</div></div>
+          <div class="signature-preview extension-signature-preview"><div>Pihak Pertama<br>Penanggung Jawab${ttdTag(firstParty, 1)}<div class="line" id="extensionPreviewOne"></div><b>${escapeHtml(firstParty)}</b><br>NIP. ${escapeHtml(firstPartyNip)}</div><div>Pihak Kedua<br>Peminjam${ttdTag(secondParty, 2)}<div class="line" id="extensionPreviewTwo"></div><b>${escapeHtml(secondParty)}</b><br>NIP. ${escapeHtml(secondPartyNip)}</div></div>
         </div>`;
       applyExtensionSignatureImages();
     }
@@ -1274,7 +1277,7 @@
         <p>Dalam hal ini bertindak selaku peminjam kendaraan dinas operasional/fungsional, selanjutnya disebut <b>Pihak Kedua</b>.</p>
         <div class="clause"><h4>PERNYATAAN SERAH TERIMA</h4><p>1. Pihak Kedua telah mengembalikan dan Pihak Pertama telah menerima satu unit kendaraan dinas operasional/fungsional dengan rincian:</p><table class="doc-table"><tr><td>Merek/Tipe Kendaraan</td><td>: ${escapeHtml(vehicle)}</td></tr><tr><td>Nomor Polisi Kendaraan</td><td>: ${escapeHtml(plate)}</td></tr><tr><td>Tanggal Pengembalian</td><td>: ${escapeHtml(formatIndonesianDate(text(data.tanggalBerita)))}</td></tr><tr><td>Nomor BAST Peminjaman</td><td>: ${escapeHtml(text(data.nomorBastPeminjaman || data.nomorBastPengembalian || ''))}</td></tr></table><p>2. Kendaraan dinas operasional/fungsional diserahkan dalam kondisi baik dan lengkap, dengan kelengkapannya meliputi:</p><ol type="a"><li>STNK;</li><li>Kunci;</li><li>Kartu BBM (RFID atau sejenisnya jika ada); dan</li><li>Kelengkapan kendaraan lainnya (jika ada).</li></ol><p>3. Kondisi dan catatan pemeriksaan: ${escapeHtml(text(data.rincianBerita || data.ketentuanKhusus))}</p></div>
         <p>Demikian Berita Acara Serah Terima ini dibuat sebagai dasar pengembalian dan pengendalian terhadap penggunaan kendaraan dinas operasional/fungsional untuk digunakan sebagaimana mestinya.</p>
-        <div class="signature-preview bast-signature-preview"><div>Pihak Pertama<br><span class="signature-role">${escapeHtml(firstPartyRole)}</span>${ttdTag(firstParty)}<div class="line" id="previewOne"></div><b>${escapeHtml(firstParty)}</b><br>NIP. ${escapeHtml(firstPartyNip)}</div><div>Pihak Kedua<br><span class="signature-role">Peminjam</span>${ttdTag(secondParty)}<div class="line" id="previewTwo"></div><b>${escapeHtml(secondParty)}</b><br>NIP. ${escapeHtml(secondPartyNip)}</div><div><b>Mengetahui</b><br>Kepala Balai Pelatihan SDM<br>Komdigi Manado${ttdTag(approvingParty)}<div class="line" id="previewThree"></div><b>${escapeHtml(approvingParty)}</b><br>NIP. ${escapeHtml(approvingPartyNip)}</div></div>`;
+        <div class="signature-preview bast-signature-preview"><div>Pihak Pertama<br><span class="signature-role">${escapeHtml(firstPartyRole)}</span>${ttdTag(firstParty, 1)}<div class="line" id="previewOne"></div><b>${escapeHtml(firstParty)}</b><br>NIP. ${escapeHtml(firstPartyNip)}</div><div>Pihak Kedua<br><span class="signature-role">Peminjam</span>${ttdTag(secondParty, 2)}<div class="line" id="previewTwo"></div><b>${escapeHtml(secondParty)}</b><br>NIP. ${escapeHtml(secondPartyNip)}</div><div><b>Mengetahui</b><br>Kepala Balai Pelatihan SDM<br>Komdigi Manado${ttdTag(approvingParty, 3)}<div class="line" id="previewThree"></div><b>${escapeHtml(approvingParty)}</b><br>NIP. ${escapeHtml(approvingPartyNip)}</div></div>`;
       applySignatureImages();
     }
     function renderReturnPreview() {
@@ -1335,7 +1338,7 @@
         <div class="clause"><h4>PASAL 7<br>KERUSAKAN DAN KEHILANGAN</h4><p>1. Kerusakan kendaraan dinas operasional/fungsional pada prinsipnya merupakan tanggung jawab Pihak Kedua, kecuali kendaraan berada di lokasi lingkungan kantor Kementerian Komunikasi dan Digital.</p><p>2. Kehilangan kendaraan dinas operasional/fungsional akan diproses sesuai ketentuan yang berlaku.</p></div>
         <div class="clause"><h4>PASAL 8<br>KEADAAN KAHAR</h4><p>1. Keadaan Kahar adalah peristiwa-peristiwa yang berada di luar kekuasaan dan kendali Para Pihak, telah dinyatakan resmi oleh pihak berwenang, bukan merupakan akibat dari kelalaian Para Pihak, dan berdampak kepada kelangsungan BAST Peminjaman ini.</p><p>2. Dalam hal terjadi Keadaan Kahar, pihak yang terkena dampak wajib memberitahukan kepada pihak lainnya paling lambat 3 (tiga) hari kalender sejak tanggal terjadinya Keadaan Kahar.</p></div>
         <p>Demikian berita acara ini dibuat dengan sebenar-benarnya untuk dipergunakan sebagaimana mestinya.</p>
-        <div class="signature-preview bast-signature-preview"><div>Pihak Pertama<br><span class="signature-role">${escapeHtml(firstPartyRole)}</span>${ttdTag(firstParty)}<div class="line" id="previewOne"></div><b>${escapeHtml(firstParty)}</b><br>NIP. ${escapeHtml(firstPartyNip)}</div><div>Pihak Kedua<br><span class="signature-role">${escapeHtml(secondPartyRole)}</span>${ttdTag(secondParty)}<div class="line" id="previewTwo"></div><b>${escapeHtml(secondParty)}</b><br>NIP. ${escapeHtml(secondPartyNip)}</div><div><b>Mengetahui</b><br>Kepala Balai Pelatihan SDM<br>Komdigi Manado${ttdTag(approvingParty)}<div class="line" id="previewThree"></div><b>${escapeHtml(approvingParty)}</b><br>NIP. ${escapeHtml(approvingPartyNip)}</div></div>`;
+        <div class="signature-preview bast-signature-preview"><div>Pihak Pertama<br><span class="signature-role">${escapeHtml(firstPartyRole)}</span>${ttdTag(firstParty, 1)}<div class="line" id="previewOne"></div><b>${escapeHtml(firstParty)}</b><br>NIP. ${escapeHtml(firstPartyNip)}</div><div>Pihak Kedua<br><span class="signature-role">${escapeHtml(secondPartyRole)}</span>${ttdTag(secondParty, 2)}<div class="line" id="previewTwo"></div><b>${escapeHtml(secondParty)}</b><br>NIP. ${escapeHtml(secondPartyNip)}</div><div><b>Mengetahui</b><br>Kepala Balai Pelatihan SDM<br>Komdigi Manado${ttdTag(approvingParty, 3)}<div class="line" id="previewThree"></div><b>${escapeHtml(approvingParty)}</b><br>NIP. ${escapeHtml(approvingPartyNip)}</div></div>`;
       applySignatureImages();
     }
 

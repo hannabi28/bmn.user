@@ -151,9 +151,9 @@
     .signature-preview img { max-height: 57px; max-width: 100%; }
     .ttd-pengirim-label { display: block; position: relative; left: 8mm; text-align: center; font-family: Arial, sans-serif; font-size: 12px; color: #111; font-weight: normal; margin: 6px 0 2px; letter-spacing: normal; min-height: 18px; }
     .ttd-manual { min-height: 18px; }
-    .signature-preview .ttd-pengirim-label:not(.ttd-manual) { margin: 36px 0 0; }
-    .signature-preview .ttd-pengirim-label:not(.ttd-manual) + .line { height: 36px; margin: 0; }
-    .signature-preview .ttd-pengirim-label:not(.ttd-manual) + .line img { max-height: 32px; }
+    .signature-preview .ttd-pengirim-label { margin: 36px 0 0; }
+    .signature-preview .ttd-pengirim-label + .line { height: 36px; margin: 0; }
+    .signature-preview .ttd-pengirim-label + .line img { max-height: 32px; }
     .extension-signature-preview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .extension-signature-preview .line { height: 78px; margin: 6px 0 9px; }
 
@@ -858,10 +858,13 @@
       const n = name.split(',')[0].replace(/[^a-z0-9]/gi, '').toLowerCase();
       return INTERNAL_SIGNATORIES.some(s => s.replace(/[^a-z0-9]/gi, '').toLowerCase() === n);
     }
-    function ttdTag(name) {
+    function ttdTag(name, partyNumber = null) {
+      const formula = Number.isInteger(partyNumber)
+        ? '${ttd_pengirim' + partyNumber + '}'
+        : '${ttd_pengirim}';
       return isInternalSignatory(name)
-        ? `<div class="ttd-pengirim-label">$(ttd_pengirim)</div>`
-        : `<div class="ttd-pengirim-label ttd-manual">&nbsp;</div>`;
+        ? `<div class="ttd-pengirim-label">${formula}</div>`
+        : `<div class="ttd-pengirim-label ttd-manual" aria-hidden="true">&nbsp;</div>`;
     }
     // ────────────────────────────────────────────────────────────────────────
 
@@ -917,7 +920,7 @@
           <p>Dalam hal ini bertindak selaku peminjam Barang Milik Negara, selanjutnya disebut <b>Pihak Kedua</b>.</p>
           <p>Menyatakan akan melanjutkan peminjaman Barang Milik Negara sebagaimana tertuang dalam Berita Acara Serah Terima Peminjaman Barang Nomor ${escapeHtml(text(data.nomorPeminjaman))} tanggal ${escapeHtml(text(data.tanggalLama))}, yang merupakan dokumen yang tidak terpisahkan dari formulir perpanjangan ini. Seluruh ketentuan, hak, dan kewajiban sebagaimana tercantum dalam BAST Peminjaman dimaksud tetap berlaku dan mengikat selama masa perpanjangan.</p>
           <p>Demikian Formulir Perpanjangan Peminjaman Barang ini dibuat sebagai dasar perpanjangan peminjaman dan pengendalian terhadap penggunaan Barang Milik Negara untuk digunakan sebagaimana mestinya.</p>
-          <div class="signature-preview extension-signature-preview"><div>Pihak Pertama<br>Penanggung Jawab${ttdTag(firstParty)}<div class="line" id="extensionPreviewOne"></div><b>${escapeHtml(firstParty)}</b><br>NIP. ${escapeHtml(firstPartyNip)}</div><div>Pihak Kedua<br>Peminjam${ttdTag(secondParty)}<div class="line" id="extensionPreviewTwo"></div><b>${escapeHtml(secondParty)}</b><br>NIP. ${escapeHtml(secondPartyNip)}</div></div>
+          <div class="signature-preview extension-signature-preview"><div>Pihak Pertama<br>Penanggung Jawab${ttdTag(firstParty, 1)}<div class="line" id="extensionPreviewOne"></div><b>${escapeHtml(firstParty)}</b><br>NIP. ${escapeHtml(firstPartyNip)}</div><div>Pihak Kedua<br>Peminjam${ttdTag(secondParty, 2)}<div class="line" id="extensionPreviewTwo"></div><b>${escapeHtml(secondParty)}</b><br>NIP. ${escapeHtml(secondPartyNip)}</div></div>
         </div>`;
       applyExtensionSignatureImages();
     }
@@ -954,7 +957,7 @@
         <div class="loan-lines"><p><b>2.</b></p><div class="loan-line"><span>Nama</span><span>:</span><span class="value">${escapeHtml(secondParty)}</span></div><div class="loan-line"><span>NIP</span><span>:</span><span class="value">${escapeHtml(secondPartyNip)}</span></div><div class="loan-line"><span>Pangkat/Golongan</span><span>:</span><span class="value">${escapeHtml(data.pangkatPengembalian || loan.pangkat || '')}</span></div><div class="loan-line"><span>Jabatan</span><span>:</span><span class="value">${escapeHtml(secondPartyRole)}</span></div></div>
         <p>Dalam hal ini bertindak selaku peminjam Barang Milik Negara, selanjutnya disebut <b>Pihak Kedua</b>.</p>
         <div class="clause"><h4>PERNYATAAN SERAH TERIMA</h4><p>1. Pihak Kedua telah mengembalikan dan Pihak Pertama telah menerima Barang Milik Negara dengan rincian:</p><table class="doc-table"><tr><td>Nama/Tipe Barang</td><td>: ${escapeHtml(vehicle)}</td></tr><tr><td>Nomor Inventaris Barang</td><td>: ${escapeHtml(plate)}</td></tr><tr><td>Tanggal Pengembalian</td><td>: ${escapeHtml(formatDateIndonesia(data.tanggalBerita))}</td></tr><tr><td>Nomor BAST Peminjaman</td><td>: ${escapeHtml(text(data.nomorBastPengembalian || data.nomorBastPeminjaman || ''))}</td></tr></table><p>2. Barang diserahkan dalam kondisi baik dan lengkap, dengan kelengkapannya meliputi:</p><ol type="a"><li>Kelengkapan utama;</li><li>Dokumen barang;</li><li>Aksesori atau perlengkapan pendukung jika ada; dan</li><li>Kelengkapan barang lainnya jika ada.</li></ol><p>3. Kondisi dan catatan pemeriksaan: ${escapeHtml(text(data.rincianBerita || data.ketentuanKhusus))}</p></div>
-        <div class="signature-preview"><div class="party-signature"><b>Pihak Pertama</b><div class="party-role">${escapeHtml(firstPartyRole)}</div>${ttdTag(firstParty)}<div class="line" id="previewOne"></div><div class="party-identity"><b>${escapeHtml(firstParty)}</b><br>NIP. ${escapeHtml(firstPartyNip)}</div></div><div class="party-signature"><b>Pihak Kedua</b><div class="party-role">Peminjam</div>${ttdTag(secondParty)}<div class="line" id="previewTwo"></div><div class="party-identity"><b>${escapeHtml(secondParty)}</b><br>NIP. ${escapeHtml(secondPartyNip)}</div></div><div class="approver"><b>Mengetahui</b><br>Kepala Balai Pelatihan SDM<br>Komdigi Manado${ttdTag(approvingParty)}<div class="line" id="previewThree"></div><b>${escapeHtml(approvingParty)}</b><br>NIP. ${escapeHtml(approvingPartyNip)}</div></div>`;
+        <div class="signature-preview"><div class="party-signature"><b>Pihak Pertama</b><div class="party-role">${escapeHtml(firstPartyRole)}</div>${ttdTag(firstParty, 1)}<div class="line" id="previewOne"></div><div class="party-identity"><b>${escapeHtml(firstParty)}</b><br>NIP. ${escapeHtml(firstPartyNip)}</div></div><div class="party-signature"><b>Pihak Kedua</b><div class="party-role">Peminjam</div>${ttdTag(secondParty, 2)}<div class="line" id="previewTwo"></div><div class="party-identity"><b>${escapeHtml(secondParty)}</b><br>NIP. ${escapeHtml(secondPartyNip)}</div></div><div class="approver"><b>Mengetahui</b><br>Kepala Balai Pelatihan SDM<br>Komdigi Manado${ttdTag(approvingParty, 3)}<div class="line" id="previewThree"></div><b>${escapeHtml(approvingParty)}</b><br>NIP. ${escapeHtml(approvingPartyNip)}</div></div>`;
       applySignatureImages();
     }
 
@@ -1010,7 +1013,7 @@
         <div class="clause"><h4>Pasal 2</h4><p>Petunjuk teknis pengawasan dan pengendalian Barang Milik Negara digunakan sebagai acuan bagi setiap unit kerja di lingkungan Kementerian Komunikasi dan Informatika dalam pelaksanaan tugas dan fungsinya yang berkaitan dengan pengawasan dan pengendalian Barang Milik Negara.</p></div>
         <div class="clause"><h4>Pasal 3</h4><p>Ketentuan mengenai Petunjuk Teknis Pelaksanaan Pengawasan dan Pengendalian Barang Milik Negara di Lingkungan Kementerian Komunikasi dan Informatika sebagaimana dimaksud dalam <b>Pasal 1</b> tercantum dalam Lampiran yang merupakan bagian tidak terpisahkan dari Peraturan Menteri ini.</p></div>
         <div class="clause"><h4>Pasal 4</h4><p>Peraturan Menteri ini mulai berlaku pada tanggal diundangkan. Agar setiap orang mengetahuinya, memerintahkan Pengundangan Peraturan Menteri ini dengan penempatannya dalam Berita Negara Republik Indonesia.</p></div>
-        <div class="signature-preview"><div class="party-signature"><b>Pihak Pertama</b><div class="party-role">${escapeHtml(firstPartyRole)}</div>${ttdTag(firstParty)}<div class="line" id="previewOne"></div><div class="party-identity"><b>${escapeHtml(firstParty)}</b><br>NIP. ${escapeHtml(firstPartyNip)}</div></div><div class="party-signature"><b>Pihak Kedua</b><div class="party-role">${escapeHtml(secondPartyRole)}</div>${ttdTag(secondParty)}<div class="line" id="previewTwo"></div><div class="party-identity"><b>${escapeHtml(secondParty)}</b><br>NIP. ${escapeHtml(secondPartyNip)}</div></div><div class="approver"><b>Mengetahui</b><br>Kepala Balai Pelatihan SDM<br>Komdigi Manado${ttdTag(approvingParty)}<div class="line" id="previewThree"></div><b>${escapeHtml(approvingParty)}</b><br>NIP. ${escapeHtml(approvingPartyNip)}</div></div>`;
+        <div class="signature-preview"><div class="party-signature"><b>Pihak Pertama</b><div class="party-role">${escapeHtml(firstPartyRole)}</div>${ttdTag(firstParty, 1)}<div class="line" id="previewOne"></div><div class="party-identity"><b>${escapeHtml(firstParty)}</b><br>NIP. ${escapeHtml(firstPartyNip)}</div></div><div class="party-signature"><b>Pihak Kedua</b><div class="party-role">${escapeHtml(secondPartyRole)}</div>${ttdTag(secondParty, 2)}<div class="line" id="previewTwo"></div><div class="party-identity"><b>${escapeHtml(secondParty)}</b><br>NIP. ${escapeHtml(secondPartyNip)}</div></div><div class="approver"><b>Mengetahui</b><br>Kepala Balai Pelatihan SDM<br>Komdigi Manado${ttdTag(approvingParty, 3)}<div class="line" id="previewThree"></div><b>${escapeHtml(approvingParty)}</b><br>NIP. ${escapeHtml(approvingPartyNip)}</div></div>`;
       applySignatureImages();
     }
 

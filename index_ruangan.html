@@ -158,10 +158,10 @@
     .ttd-manual { min-height: 18px; }
     .bast-signatures { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 24px; }
     .bast-signing-gap { height: 78px; display: grid; place-items: center; }
-    .signature-preview .ttd-pengirim-label:not(.ttd-manual) { margin: 36px 0 0; }
-    .signature-preview .ttd-pengirim-label:not(.ttd-manual) + .line { height: 36px; margin: 0; }
-    .signature-preview .ttd-pengirim-label:not(.ttd-manual) + .line img { max-height: 32px; }
-    .signature-preview .ttd-pengirim-label:not(.ttd-manual) + .bast-signing-gap { height: 36px; }
+    .signature-preview .ttd-pengirim-label { margin: 36px 0 0; }
+    .signature-preview .ttd-pengirim-label + .line { height: 36px; margin: 0; }
+    .signature-preview .ttd-pengirim-label + .line img { max-height: 32px; }
+    .signature-preview .ttd-pengirim-label + .bast-signing-gap { height: 36px; }
     .bast-knowing { grid-column: 1 / -1; width: 50%; justify-self: center; }
     .extension-signature-preview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .extension-signature-preview .line { height: 78px; margin: 6px 0 9px; }
@@ -786,7 +786,9 @@
     function populateSecondPartySignature(name, nip, blank, manualSecond) {
       const fields = $('#documentPreview .bast-manual-signature-fields');
       if (!fields) return;
-      if (isInternalSignatory(name)) fields.insertAdjacentHTML('beforebegin', ttdTag(name));
+      if (isInternalSignatory(name) || (!blank && !manualSecond)) {
+        fields.insertAdjacentHTML('beforebegin', ttdTag(name, 2));
+      }
       if (blank || manualSecond) return;
 
       const signatureGap = document.createElement('div');
@@ -970,10 +972,13 @@
       const n = name.split(',')[0].replace(/[^a-z0-9]/gi, '').toLowerCase();
       return INTERNAL_SIGNATORIES.some(s => s.replace(/[^a-z0-9]/gi, '').toLowerCase() === n);
     }
-    function ttdTag(name) {
+    function ttdTag(name, partyNumber = null) {
+      const formula = Number.isInteger(partyNumber)
+        ? '${ttd_pengirim' + partyNumber + '}'
+        : '${ttd_pengirim}';
       return isInternalSignatory(name)
-        ? `<div class="ttd-pengirim-label">$(ttd_pengirim)</div>`
-        : `<div class="ttd-pengirim-label ttd-manual">&nbsp;</div>`;
+        ? `<div class="ttd-pengirim-label">${formula}</div>`
+        : `<div class="ttd-pengirim-label ttd-manual" aria-hidden="true">&nbsp;</div>`;
     }
     // ────────────────────────────────────────────────────────────────────────
 
@@ -1029,7 +1034,7 @@
           <p>Dalam hal ini bertindak selaku peminjam ruangan dinas/instansi, selanjutnya disebut <b>Pihak Kedua</b>.</p>
           <p>Kami menyatakan akan melanjutkan peminjaman ruangan dinas/instansi sebagaimana tertuang dalam Berita Acara Serah Terima Peminjaman Ruangan (BAST Peminjaman) Nomor ${printedText(data.nomorPeminjaman, blank)} tanggal ${printedText(formatDate(data.tanggalLama, ''), blank)}, yang merupakan dokumen yang tidak terpisahkan dari formulir perpanjangan ini. Seluruh ketentuan, hak, dan kewajiban sebagaimana tercantum dalam BAST Peminjaman dimaksud tetap berlaku dan mengikat selama masa perpanjangan.</p>
           <p>Demikian Formulir Perpanjangan Peminjaman Ruangan Dinas/Instansi ini dibuat sebagai dasar perpanjangan peminjaman dan pengendalian terhadap penggunaan ruangan dinas/instansi untuk digunakan sebagaimana mestinya.</p>
-          <div class="signature-preview extension-signature-preview"><div>Pihak Pertama<br>Penanggung Jawab${ttdTag(firstParty)}<div class="line" id="extensionPreviewOne">${blank ? '' : '(ttd)'}</div><b>${printedText(firstParty, blank)}</b><br>NIP. ${printedText(firstPartyNip, blank)}</div><div>Pihak Kedua<br>Peminjam${ttdTag(secondParty)}<div class="line" id="extensionPreviewTwo">${blank ? '' : '(ttd)'}</div><b>${printedText(secondParty, blank)}</b><br>NIP. ${printedText(secondPartyNip, blank)}</div></div>
+          <div class="signature-preview extension-signature-preview"><div>Pihak Pertama<br>Penanggung Jawab${ttdTag(firstParty, 1)}<div class="line" id="extensionPreviewOne">${blank ? '' : '(ttd)'}</div><b>${printedText(firstParty, blank)}</b><br>NIP. ${printedText(firstPartyNip, blank)}</div><div>Pihak Kedua<br>Peminjam${ttdTag(secondParty, 2)}<div class="line" id="extensionPreviewTwo">${blank ? '' : '(ttd)'}</div><b>${printedText(secondParty, blank)}</b><br>NIP. ${printedText(secondPartyNip, blank)}</div></div>
         </div>`;
       if (!blank) applyExtensionSignatureImages();
     }
@@ -1070,7 +1075,7 @@
         <p>Dalam hal ini bertindak selaku peminjam ruangan dinas/instansi, selanjutnya disebut <b>Pihak Kedua</b>.</p>
         <div class="clause"><h4>PERNYATAAN SERAH TERIMA</h4><p>1. Pihak Kedua telah mengembalikan dan Pihak Pertama telah menerima ruangan dinas/instansi dengan rincian:</p><table class="doc-table"><tr><td>Ruangan</td><td>: ${printedText(vehicle, blank, '', true)}</td></tr><tr><td>Perangkat yang Dipinjam</td><td>: ${printedText(plate, blank, '', true)}</td></tr><tr><td class="loan-label-nowrap">Tanggal Selesai Kegiatan</td><td>: ${printedText(formatDate(data.tanggalBerita, ''), blank)}</td></tr><tr><td>Nomor BAST Peminjaman</td><td>: ${printedText(data.nomorBastPeminjaman || data.nomorBastPengembalian, blank)}</td></tr></table><p>2. Ruangan dinas/instansi diserahkan dalam kondisi baik dan lengkap, dengan perangkatnya meliputi:</p><ol type="a"><li>Ruang Kelas Karangetang &amp; Ruang Kelas Klabat;</li><li>Monitor 50;</li><li>Keyboard 50;</li><li>Mouse 50;</li><li>TV 2;</li><li>Sound System 2;</li><li>Meja 52; dan</li><li>Kursi 52.</li></ol><p>3. Kondisi dan catatan pemeriksaan: ${printedText(data.rincianBerita || data.ketentuanKhusus, blank, '', true)}</p></div>
         <p>Demikian Berita Acara Serah Terima ini dibuat sebagai dasar pengembalian dan pengendalian terhadap penggunaan ruangan dinas/instansi untuk digunakan sebagaimana mestinya.</p>
-        <div class="signature-preview bast-signatures"><div class="bast-signature"><div class="bast-signatory-role" style="height:51pt">Pihak Pertama<br>${escapeHtml(firstPartyRole)}</div>${ttdTag(firstParty)}<div class="bast-signing-gap" id="previewOne"></div><b>${escapeHtml(firstParty)}</b><br>NIP. ${escapeHtml(firstPartyNip)}</div><div class="bast-signature"><div class="bast-signatory-role" style="height:51pt">Pihak Kedua</div><div class="bast-manual-signature-fields"><span class="bast-manual-signature-name"></span><span class="bast-manual-signature-nip">NIP.<span class="handwrite-space"></span></span></div></div><div class="bast-signature bast-knowing"><b>Mengetahui</b><br>Kepala Balai Pelatihan SDM<br>Komdigi Manado${ttdTag(approvingParty)}<div class="bast-signing-gap" id="previewThree"></div><b>${escapeHtml(approvingParty)}</b><br>NIP. ${escapeHtml(approvingPartyNip)}<br>${escapeHtml(approvingPartyRank)}</div></div>`;
+        <div class="signature-preview bast-signatures"><div class="bast-signature"><div class="bast-signatory-role" style="height:51pt">Pihak Pertama<br>${escapeHtml(firstPartyRole)}</div>${ttdTag(firstParty, 1)}<div class="bast-signing-gap" id="previewOne"></div><b>${escapeHtml(firstParty)}</b><br>NIP. ${escapeHtml(firstPartyNip)}</div><div class="bast-signature"><div class="bast-signatory-role" style="height:51pt">Pihak Kedua</div><div class="bast-manual-signature-fields"><span class="bast-manual-signature-name"></span><span class="bast-manual-signature-nip">NIP.<span class="handwrite-space"></span></span></div></div><div class="bast-signature bast-knowing"><b>Mengetahui</b><br>Kepala Balai Pelatihan SDM<br>Komdigi Manado${ttdTag(approvingParty, 3)}<div class="bast-signing-gap" id="previewThree"></div><b>${escapeHtml(approvingParty)}</b><br>NIP. ${escapeHtml(approvingPartyNip)}<br>${escapeHtml(approvingPartyRank)}</div></div>`;
       populateSecondPartySignature(data.pihakKedua || loan.nama, data.nipKedua || loan.nip, blank, manualSecond);
       if (!blank && !manualSecond) applySignatureImages();
     }
@@ -1135,7 +1140,7 @@
         <div class="clause"><h4>PASAL 7<br>KERUSAKAN DAN KEHILANGAN</h4><p>1. Kerusakan ruangan dan/atau perangkatnya pada prinsipnya merupakan tanggung jawab Pihak Kedua, kecuali kerusakan terjadi bukan karena kelalaian Pihak Kedua.</p><p>2. Kehilangan perangkat ruangan akan diproses sesuai ketentuan yang berlaku.</p></div>
         <div class="clause"><h4>PASAL 8<br>KEADAAN KAHAR</h4><p>1. Keadaan Kahar adalah peristiwa-peristiwa yang berada di luar kekuasaan dan kendali Para Pihak, telah dinyatakan resmi oleh pihak berwenang, bukan merupakan akibat dari kelalaian Para Pihak, dan berdampak kepada kelangsungan BAST Peminjaman ini.</p><p>2. Dalam hal terjadi Keadaan Kahar, pihak yang terkena dampak wajib memberitahukan kepada pihak lainnya paling lambat 3 (tiga) hari kalender sejak tanggal terjadinya Keadaan Kahar.</p></div>
         <p>Demikian berita acara ini dibuat dengan sebenar-benarnya untuk dipergunakan sebagaimana mestinya.</p>
-        <div class="signature-preview bast-signatures"><div class="bast-signature"><div class="bast-signatory-role" style="height:51pt">Pihak Pertama<br>${escapeHtml(firstPartyRole)}</div>${ttdTag(firstParty)}<div class="bast-signing-gap" id="previewOne"></div><b>${escapeHtml(firstParty)}</b><br>NIP. ${escapeHtml(firstPartyNip)}</div><div class="bast-signature"><div class="bast-signatory-role" style="height:51pt">Pihak Kedua</div><div class="bast-manual-signature-fields"><span class="bast-manual-signature-name"></span><span class="bast-manual-signature-nip">NIP.<span class="handwrite-space"></span></span></div></div><div class="bast-signature bast-knowing"><b>Mengetahui</b><br>Kepala Balai Pelatihan SDM<br>Komdigi Manado${ttdTag(approvingParty)}<div class="bast-signing-gap" id="previewThree"></div><b>${escapeHtml(approvingParty)}</b><br>NIP. ${escapeHtml(approvingPartyNip)}<br>${escapeHtml(approvingPartyRank)}</div></div>`;
+        <div class="signature-preview bast-signatures"><div class="bast-signature"><div class="bast-signatory-role" style="height:51pt">Pihak Pertama<br>${escapeHtml(firstPartyRole)}</div>${ttdTag(firstParty, 1)}<div class="bast-signing-gap" id="previewOne"></div><b>${escapeHtml(firstParty)}</b><br>NIP. ${escapeHtml(firstPartyNip)}</div><div class="bast-signature"><div class="bast-signatory-role" style="height:51pt">Pihak Kedua</div><div class="bast-manual-signature-fields"><span class="bast-manual-signature-name"></span><span class="bast-manual-signature-nip">NIP.<span class="handwrite-space"></span></span></div></div><div class="bast-signature bast-knowing"><b>Mengetahui</b><br>Kepala Balai Pelatihan SDM<br>Komdigi Manado${ttdTag(approvingParty, 3)}<div class="bast-signing-gap" id="previewThree"></div><b>${escapeHtml(approvingParty)}</b><br>NIP. ${escapeHtml(approvingPartyNip)}<br>${escapeHtml(approvingPartyRank)}</div></div>`;
       populateSecondPartySignature(data.pihakKedua || loan.nama || '', data.nipKedua || loan.nip || '', blank, manualSecond);
       if (!blank && !manualSecond) applySignatureImages();
     }
@@ -1167,7 +1172,7 @@
         <table class="doc-table"><tr><td>Ruangan</td><td>: ${printedText(room, blank, '', true)}</td></tr><tr><td>Tanggal Pengembalian Sebelumnya</td><td>: ${printedText(formatDate(previousDate, ''), blank)}</td></tr><tr><td>Durasi Perpanjangan</td><td>: ${printedText(duration, blank)}</td></tr><tr><td>Tanggal Pengembalian Baru</td><td>: ${printedText(formatDate(newDate, ''), blank)}</td></tr><tr><td>Alasan Perpanjangan</td><td>: ${printedText(extension.alasanPerpanjangan || extension.catatanPerpanjangan, blank, '', true)}</td></tr></table>
         <p>Perpanjangan berlaku sampai dengan tanggal pengembalian baru tersebut. Ketentuan lain dalam Berita Acara Serah Terima Peminjaman tetap berlaku sepanjang tidak diubah dalam berita acara ini.</p>
         <p>Demikian berita acara ini dibuat dan disetujui oleh Para Pihak untuk dipergunakan sebagaimana mestinya.</p>
-        <div class="signature-preview bast-signatures"><div class="bast-signature"><div class="bast-signatory-role" style="height:51pt">Pihak Pertama<br>Penanggung Jawab/Pengelola Ruangan</div><div class="bast-signing-gap"></div><b>${escapeHtml(firstParty)}</b><br>NIP. ${escapeHtml(firstPartyNip)}</div><div class="bast-signature"><div class="bast-signatory-role" style="height:51pt">Pihak Kedua</div><div class="bast-manual-signature-fields"><span class="bast-manual-signature-name"></span><span class="bast-manual-signature-nip">NIP.<span class="handwrite-space"></span></span></div></div><div class="bast-signature bast-knowing"><b>Mengetahui</b><br>Kepala Balai Pelatihan SDM<br>Komdigi Manado<div class="bast-signing-gap"></div><b>${escapeHtml(approval)}</b><br>NIP. ${escapeHtml(approvalNip)}<br>${escapeHtml(approvalRank)}</div></div>`;
+        <div class="signature-preview bast-signatures"><div class="bast-signature"><div class="bast-signatory-role" style="height:51pt">Pihak Pertama<br>Penanggung Jawab/Pengelola Ruangan</div>${ttdTag(firstParty, 1)}<div class="bast-signing-gap"></div><b>${escapeHtml(firstParty)}</b><br>NIP. ${escapeHtml(firstPartyNip)}</div><div class="bast-signature"><div class="bast-signatory-role" style="height:51pt">Pihak Kedua</div><div class="bast-manual-signature-fields"><span class="bast-manual-signature-name"></span><span class="bast-manual-signature-nip">NIP.<span class="handwrite-space"></span></span></div></div><div class="bast-signature bast-knowing"><b>Mengetahui</b><br>Kepala Balai Pelatihan SDM<br>Komdigi Manado${ttdTag(approval, 3)}<div class="bast-signing-gap"></div><b>${escapeHtml(approval)}</b><br>NIP. ${escapeHtml(approvalNip)}<br>${escapeHtml(approvalRank)}</div></div>`;
       populateSecondPartySignature(secondParty, secondPartyNip, blank, manualSecond);
       if (!blank && !manualSecond) applySignatureImages();
     }
@@ -1346,8 +1351,8 @@
       });
 
       preview.querySelectorAll('.bast-signing-gap').forEach((gap) => {
-        const hasBarcode = gap.previousElementSibling?.matches('.ttd-pengirim-label:not(.ttd-manual)');
-        const height = hasBarcode ? '36px' : '78px';
+        const hasSignatureLabel = gap.previousElementSibling?.matches('.ttd-pengirim-label');
+        const height = hasSignatureLabel ? '36px' : '78px';
         gap.style.display = 'block';
         gap.style.height = height;
         gap.style.lineHeight = height;
@@ -1505,10 +1510,10 @@
         .preview .signature-preview td { padding: 0 4pt; text-align: center; vertical-align: top; }
         .preview .bast-signing-gap { height: 58pt; }
         .preview .ttd-pengirim-label { display: block; position: relative; left: 8mm; text-align: center; color: #111; font-family: Arial, sans-serif; font-size: 12pt; font-weight: normal; letter-spacing: normal; }
-        .preview .ttd-pengirim-label:not(.ttd-manual) { margin: 27pt 0 0; }
-        .preview .ttd-pengirim-label:not(.ttd-manual) + .line { height: 27pt; margin: 0; }
-        .preview .ttd-pengirim-label:not(.ttd-manual) + .line img { max-height: 24pt; }
-        .preview .ttd-pengirim-label:not(.ttd-manual) + .bast-signing-gap { height: 27pt; }
+        .preview .ttd-pengirim-label { margin: 27pt 0 0; }
+        .preview .ttd-pengirim-label + .line { height: 27pt; margin: 0; }
+        .preview .ttd-pengirim-label + .line img { max-height: 24pt; }
+        .preview .ttd-pengirim-label + .bast-signing-gap { height: 27pt; }
         .preview .bast-manual-signature-fields table { width: 127.5pt; margin: 48pt auto 0; border-collapse: collapse; }
         .preview .bast-manual-signature-name, .preview .bast-manual-signature-nip .handwrite-space { border-bottom: 0; }
         .preview .bast-signatures { page-break-inside: avoid; }
