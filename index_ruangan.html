@@ -233,9 +233,7 @@
     .loan-preview .loan-body { margin-top: 48px; }
     .loan-preview p { margin: 0 0 7px; text-align: justify; }
     .loan-lines { margin: 8px 0 8px; }
-    .loan-line { display: grid; grid-template-columns: 180px 16px minmax(0, 1fr); min-height: 27px; }
-    .loan-lines--activity-details .loan-line { grid-template-columns: 205px 16px minmax(0, 1fr); }
-    .loan-line--single-line-label > span:first-child { white-space: nowrap; }
+    .loan-line { display: grid; grid-template-columns: 205px 16px minmax(0, 1fr); min-height: 27px; }
     .loan-label-nowrap { white-space: nowrap; }
     .loan-line .value { overflow-wrap: anywhere; min-height: 22px; }
     .party-identity { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 0; margin: 8px 0; }
@@ -392,8 +390,7 @@
       .loan-preview .loan-letterhead { margin-bottom: 28px; }
       .loan-preview h2 { font-size: 16px; }
       .loan-preview .loan-body { margin-top: 32px; }
-      .loan-line { grid-template-columns: 130px 12px minmax(0, 1fr); }
-      .loan-lines--activity-details .loan-line { grid-template-columns: 205px 12px minmax(0, 1fr); }
+      .loan-line { grid-template-columns: 205px 12px minmax(0, 1fr); }
       .loan-sign-date, .loan-signature { width: min(250px, 100%); }
       .document-signatures { grid-template-columns: 1fr; }
       .extension-signatures { grid-template-columns: 1fr; }
@@ -996,11 +993,11 @@
             <div class="loan-line"><span>Jabatan</span><span>:</span><span class="value">${printedLine(data.jabatan, blank)}</span></div>
           </div>
           <p>Kami yang bertanda tangan di bawah ini menyatakan akan meminjam ruangan untuk kegiatan dinas/instansi berupa:</p>
-          <div class="loan-lines loan-lines--activity-details">
+          <div class="loan-lines">
             <div class="loan-line"><span>Ruangan</span><span>:</span><span class="value">${printedLine(data.merk, blank)}</span></div>
             <div class="loan-line"><span>Perangkat yang Dipinjam</span><span>:</span><span class="value">${printedLine(data.nopol, blank)}</span></div>
             <div class="loan-line"><span>Tanggal Kegiatan</span><span>:</span><span class="value">${printedLine(formatDate(data.mulai, ''), blank)}</span></div>
-            <div class="loan-line loan-line--single-line-label"><span class="loan-label-nowrap">Tanggal Selesai Kegiatan</span><span>:</span><span class="value">${printedLine(formatDate(data.pengembalian, ''), blank)}</span></div>
+            <div class="loan-line"><span class="loan-label-nowrap">Tanggal Selesai Kegiatan</span><span>:</span><span class="value">${printedLine(formatDate(data.pengembalian, ''), blank)}</span></div>
             <div class="loan-line"><span>Untuk Keperluan Apa</span><span>:</span><span class="value">${printedLine(data.keperluan, blank)}</span></div>
           </div>
           <p>Atas peminjaman ruangan dinas/instansi tersebut kami berjanji untuk menggunakan dengan baik selama kegiatan, serta sanggup mengembalikan ruangan dan perangkat dalam keadaan baik setelah kegiatan selesai.</p>
@@ -1092,7 +1089,7 @@
           <p>Kami yang bertanda tangan di bawah ini:</p>
           <div class="loan-lines"><div class="loan-line"><span>Nama</span><span>:</span><span class="value">${printedLine(borrower, blank)}</span></div><div class="loan-line"><span>NIP</span><span>:</span><span class="value">${printedLine(borrowerNip, blank)}</span></div><div class="loan-line"><span>Pangkat/Golongan</span><span>:</span><span class="value">${printedLine(data.pangkatPengembalian || loan.pangkat, blank)}</span></div><div class="loan-line"><span>Jabatan</span><span>:</span><span class="value">${printedLine(borrowerRole, blank)}</span></div></div>
           <p>Menyatakan telah mengembalikan ruangan dinas/instansi dan perangkat yang dipinjam berupa:</p>
-          <div class="loan-lines loan-lines--activity-details"><div class="loan-line"><span>Ruangan</span><span>:</span><span class="value">${printedLine(data.kendaraanPengembalian || loan.merk, blank)}</span></div><div class="loan-line"><span>Perangkat yang Dipinjam</span><span>:</span><span class="value">${printedLine(data.nopolPengembalian || loan.nopol, blank)}</span></div><div class="loan-line loan-line--single-line-label"><span class="loan-label-nowrap">Tanggal Selesai Kegiatan</span><span>:</span><span class="value">${printedLine(formatDate(data.tanggalKembali, ''), blank)}</span></div><div class="loan-line"><span>Nomor BAST Peminjaman</span><span>:</span><span class="value">${printedLine(data.nomorPeminjamanKembali, blank)}</span></div></div>
+          <div class="loan-lines"><div class="loan-line"><span>Ruangan</span><span>:</span><span class="value">${printedLine(data.kendaraanPengembalian || loan.merk, blank)}</span></div><div class="loan-line"><span>Perangkat yang Dipinjam</span><span>:</span><span class="value">${printedLine(data.nopolPengembalian || loan.nopol, blank)}</span></div><div class="loan-line"><span class="loan-label-nowrap">Tanggal Selesai Kegiatan</span><span>:</span><span class="value">${printedLine(formatDate(data.tanggalKembali, ''), blank)}</span></div><div class="loan-line"><span>Nomor BAST Peminjaman</span><span>:</span><span class="value">${printedLine(data.nomorPeminjamanKembali, blank)}</span></div></div>
           <p>Demikian Formulir Pengembalian Ruangan Dinas/Instansi ini dibuat untuk dipergunakan sebagaimana mestinya.</p>
           <div class="loan-sign-date">${escapeHtml(formatDate(data.tanggalKembali))}</div>
           <div class="loan-signature"><div class="signature-role">Peminjam,</div>${ttdTag(borrower)}<div class="space"></div><strong>${printedText(borrower, blank)}</strong><div class="signature-nip">NIP. ${printedText(borrowerNip, blank)}</div></div>
@@ -1212,7 +1209,8 @@
         if (rows.length) {
           const withinPartyIdentity = Boolean(lines.closest('.party-identity'));
           const hasSingleLineLabel = rows.some((row) => row[0]?.classList.contains('loan-label-nowrap'));
-          const table = replaceWithWordTable(lines, rows, hasSingleLineLabel ? ['30%', '3%', '67%'] : ['24%', '3%', '73%']);
+          const hasLoanPreview = Boolean(lines.closest('.loan-preview, .return-preview'));
+          const table = replaceWithWordTable(lines, rows, hasLoanPreview || hasSingleLineLabel ? ['30%', '3%', '67%'] : ['24%', '3%', '73%']);
           table.classList.add('loan-lines');
           table.style.margin = withinPartyIdentity ? '0' : '8px 0';
           table.querySelectorAll('tr').forEach((row) => {
