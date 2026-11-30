@@ -132,8 +132,8 @@
     }
     .letterhead { text-align: center; margin-bottom: 20px; }
     .letterhead img { width: 100%; max-width: 650px; height: auto; }
-    .preview h3 { margin: 15px 0 2px; text-align: center; font-size: 16px; text-decoration: underline; }
-    .preview .doc-subtitle { text-align: center; font-weight: bold; font-size: 14px; }
+    .preview h3 { margin: 0; text-align: center; font-size: 12px; font-weight: bold; text-decoration: none; }
+    .preview .doc-subtitle { margin: 0; text-align: center; font-weight: bold; font-size: 12px; text-decoration: none; }
     .preview .doc-number { margin: 4px 0 21px; text-align: center; font-size: 12px; }
     .preview p { margin: 8px 0; font-size: 12px; }
     .doc-table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 12px; }
@@ -149,6 +149,8 @@
     .signature-preview .approver { grid-column: 1 / -1; justify-self: center; width: calc(50% - 6px); }
     .signature-preview .line { height: 62px; margin: 5px 0; display: grid; place-items: center; color: #777; }
     .signature-preview img { max-height: 57px; max-width: 100%; }
+    .ttd-pengirim-label { font-family: monospace; font-size: 10px; color: #c0392b; font-weight: bold; margin: 6px 0 2px; letter-spacing: 0.5px; min-height: 18px; }
+    .ttd-manual { min-height: 18px; }
     .extension-signature-preview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .extension-signature-preview .line { height: 78px; margin: 6px 0 9px; }
 
@@ -219,7 +221,7 @@
       text-align: center;
       font-size: 20px;
       line-height: 1.65;
-      text-decoration: underline;
+      text-decoration: none;
     }
     .loan-preview .loan-body { margin-top: 48px; }
     .loan-preview p { margin: 0 0 7px; text-align: justify; }
@@ -828,13 +830,38 @@
     fillForm('returnForm', state.returnForm);
     fillForm('documentForm', state.document);
 
+    // ── Daftar penandatangan internal BLSDM Komdigi Manado ──────────────────
+    const INTERNAL_SIGNATORIES = [
+      'Arsyad','Meilan F. Motulo','Christopel Herman Kanter','Asriani Purnama',
+      'Femy F. Umboh','Irfan Suhanta','Qurata Ayuni','Sabina H.M. Supit',
+      'Ratna Widyastuti','Bily Indarto Puji Santoso','Delitha Julitha',
+      'Andree Kosanto','Yunita Naway','Diana Mamangkey','Julia S. A. Adam',
+      'Sterly Marsiano Sampe','Christoffel Moniaga','Muh. Taufiq',
+      'Chynthia Febriany Maleke','Grando Christoffel Karalo',
+      'Mohamad Aqshal Safatullah Ibrahim','Nofrani Anastasya Mayasari Repi',
+      'Rudolfo Tombiling','Dewi Rachman','Muhammad Kafil Darongke',
+      'Stefani Waroka','Reigen Lalela','Sofyan Biki','Ryo Fransisco Palar',
+      'Cristianus Salaulah','Rengga Djalil','Imanuel Brayen Pomantow',
+      'Reynald Conner Tuwo'
+    ];
+    function isInternalSignatory(name) {
+      if (!name) return false;
+      const n = name.split(',')[0].replace(/[^a-z0-9]/gi, '').toLowerCase();
+      return INTERNAL_SIGNATORIES.some(s => s.replace(/[^a-z0-9]/gi, '').toLowerCase() === n);
+    }
+    function ttdTag(name) {
+      return isInternalSignatory(name)
+        ? `<div class="ttd-pengirim-label">$(ttd_pengirim)</div>`
+        : `<div class="ttd-pengirim-label ttd-manual">&nbsp;</div>`;
+    }
+    // ────────────────────────────────────────────────────────────────────────
+
     function renderLoanPreview() {
       const data = { ...(state.loan || {}), ...formData($('#loanForm')) };
       $('#loanPreview').innerHTML = `
         <div class="loan-letterhead"><img src="kop_logo.jpeg" alt="Kop surat Kementerian Komunikasi dan Digital"></div>
         <h2>FORMULIR PERMOHONAN PEMINJAMAN BARANG</h2>
-        <h2>DINAS OPERASIONAL/FUNGSIONAL</h2>
-        <h2>BLSDM Komdigi Manado</h2>
+        <h2>BALAI PELATIHAN SUMBER DAYA MANUSIA KOMUNIKASI DAN DIGITAL MANADO</h2>
         <div class="loan-body">
           <p>Saya yang bertanda tangan di bawah ini:</p>
           <div class="loan-lines">
@@ -854,7 +881,7 @@
           <p>Atas peminjaman Barang Milik Negara tersebut saya berjanji untuk memakai dengan baik selama saya pinjam, serta sanggup untuk mengembalikan dalam keadaan baik selama masa peminjaman.</p>
           <p>Apabila selama masa peminjaman terjadi kerusakan dan/atau kehilangan serta hal lain yang ditimbulkan, maka saya bertanggung jawab sepenuhnya sesuai ketentuan.</p>
           <div class="loan-sign-date">${escapeHtml(formatDateIndonesia(data.mulai))}</div>
-          <div class="loan-signature"><div class="signature-role">Peminjam,</div><div class="space">${state.loanSignature ? `<img src="${state.loanSignature}" alt="Tanda tangan peminjam">` : ''}</div><strong>${escapeHtml(text(data.nama, '(Nama Peminjam)'))}</strong><div class="signature-nip">NIP. ${escapeHtml(text(data.nip, '(NIP Peminjam)'))}</div></div>
+          <div class="loan-signature"><div class="signature-role">Peminjam,</div>${ttdTag(text(data.nama,''))}<div class="space">${state.loanSignature ? `<img src="${state.loanSignature}" alt="Tanda tangan peminjam">` : ''}</div><strong>${escapeHtml(text(data.nama, '(Nama Peminjam)'))}</strong><div class="signature-nip">NIP. ${escapeHtml(text(data.nip, '(NIP Peminjam)'))}</div></div>
         </div>`;
     }
 
@@ -869,8 +896,7 @@
       $('#extensionPreview').innerHTML = `
         <div class="loan-letterhead"><img src="kop_logo.jpeg" alt="Kop surat Kementerian Komunikasi dan Digital"></div>
         <h2>FORMULIR PERPANJANGAN PEMINJAMAN BARANG</h2>
-        <h2>DINAS OPERASIONAL/FUNGSIONAL</h2>
-        <h2>(BLSDM Komdigi Manado)</h2>
+        <h2>BALAI PELATIHAN SUMBER DAYA MANUSIA KOMUNIKASI DAN DIGITAL MANADO</h2>
         <div class="doc-number">Nomor: ${escapeHtml(text(data.nomorPeminjaman))}</div>
         <div class="loan-body">
           <p>Kami yang bertanda tangan di bawah ini:</p>
@@ -882,7 +908,7 @@
           <p>Dalam hal ini bertindak selaku peminjam Barang Milik Negara, selanjutnya disebut <b>Pihak Kedua</b>.</p>
           <p>Menyatakan akan melanjutkan peminjaman Barang Milik Negara sebagaimana tertuang dalam Berita Acara Serah Terima Peminjaman Barang Nomor ${escapeHtml(text(data.nomorPeminjaman))} tanggal ${escapeHtml(text(data.tanggalLama))}, yang merupakan dokumen yang tidak terpisahkan dari formulir perpanjangan ini. Seluruh ketentuan, hak, dan kewajiban sebagaimana tercantum dalam BAST Peminjaman dimaksud tetap berlaku dan mengikat selama masa perpanjangan.</p>
           <p>Demikian Formulir Perpanjangan Peminjaman Barang ini dibuat sebagai dasar perpanjangan peminjaman dan pengendalian terhadap penggunaan Barang Milik Negara untuk digunakan sebagaimana mestinya.</p>
-          <div class="signature-preview extension-signature-preview"><div>Pihak Pertama<br>Penanggung Jawab<div class="line" id="extensionPreviewOne"></div><b>${escapeHtml(firstParty)}</b><br>NIP. ${escapeHtml(firstPartyNip)}</div><div>Pihak Kedua<br>Peminjam<div class="line" id="extensionPreviewTwo"></div><b>${escapeHtml(secondParty)}</b><br>NIP. ${escapeHtml(secondPartyNip)}</div></div>
+          <div class="signature-preview extension-signature-preview"><div>Pihak Pertama<br>Penanggung Jawab${ttdTag(firstParty)}<div class="line" id="extensionPreviewOne"></div><b>${escapeHtml(firstParty)}</b><br>NIP. ${escapeHtml(firstPartyNip)}</div><div>Pihak Kedua<br>Peminjam${ttdTag(secondParty)}<div class="line" id="extensionPreviewTwo"></div><b>${escapeHtml(secondParty)}</b><br>NIP. ${escapeHtml(secondPartyNip)}</div></div>
         </div>`;
       applyExtensionSignatureImages();
     }
@@ -911,7 +937,7 @@
       $('#documentPreview').innerHTML = `
         <div class="letterhead"><img src="kop_logo.jpeg" alt="Kop surat instansi"></div>
         <div class="doc-subtitle">BERITA ACARA SERAH TERIMA PENGEMBALIAN BARANG</div>
-        <h3>DINAS OPERASIONAL/FUNGSIONAL</h3>
+        <h3>BALAI PELATIHAN SUMBER DAYA MANUSIA KOMUNIKASI DAN DIGITAL MANADO</h3>
         <div class="doc-number">Nomor: ${escapeHtml(text(data.nomorBerita))}</div>
         <p>Pada hari ini, <b>${escapeHtml(formatDateIndonesiaWords(data.tanggalBerita))}</b>, bertempat di <b>${escapeHtml(text(data.tempatBerita))}</b>, kami yang bertanda tangan di bawah ini:</p>
         <div class="loan-lines"><p><b>1.</b></p><div class="loan-line"><span>Nama</span><span>:</span><span class="value">${escapeHtml(firstParty)}</span></div><div class="loan-line"><span>NIP</span><span>:</span><span class="value">${escapeHtml(firstPartyNip)}</span></div><div class="loan-line"><span>Pangkat/Golongan</span><span>:</span><span class="value">${escapeHtml(FIRST_PARTY_RANK)}</span></div><div class="loan-line"><span>Jabatan</span><span>:</span><span class="value">${escapeHtml(firstPartyRole)}</span></div></div>
@@ -919,9 +945,10 @@
         <div class="loan-lines"><p><b>2.</b></p><div class="loan-line"><span>Nama</span><span>:</span><span class="value">${escapeHtml(secondParty)}</span></div><div class="loan-line"><span>NIP</span><span>:</span><span class="value">${escapeHtml(secondPartyNip)}</span></div><div class="loan-line"><span>Pangkat/Golongan</span><span>:</span><span class="value">${escapeHtml(data.pangkatPengembalian || loan.pangkat || '')}</span></div><div class="loan-line"><span>Jabatan</span><span>:</span><span class="value">${escapeHtml(secondPartyRole)}</span></div></div>
         <p>Dalam hal ini bertindak selaku peminjam Barang Milik Negara, selanjutnya disebut <b>Pihak Kedua</b>.</p>
         <div class="clause"><h4>PERNYATAAN SERAH TERIMA</h4><p>1. Pihak Kedua telah mengembalikan dan Pihak Pertama telah menerima Barang Milik Negara dengan rincian:</p><table class="doc-table"><tr><td>Nama/Tipe Barang</td><td>: ${escapeHtml(vehicle)}</td></tr><tr><td>Nomor Inventaris Barang</td><td>: ${escapeHtml(plate)}</td></tr><tr><td>Tanggal Pengembalian</td><td>: ${escapeHtml(formatDateIndonesia(data.tanggalBerita))}</td></tr><tr><td>Nomor BAST Peminjaman</td><td>: ${escapeHtml(text(data.nomorBastPengembalian || data.nomorBerita || data.nomorPeminjaman || loan.nomorPeminjaman))}</td></tr></table><p>2. Barang diserahkan dalam kondisi baik dan lengkap, dengan kelengkapannya meliputi:</p><ol type="a"><li>Kelengkapan utama;</li><li>Dokumen barang;</li><li>Aksesori atau perlengkapan pendukung jika ada; dan</li><li>Kelengkapan barang lainnya jika ada.</li></ol><p>3. Kondisi dan catatan pemeriksaan: ${escapeHtml(text(data.rincianBerita || data.ketentuanKhusus))}</p></div>
-        <div class="signature-preview"><div class="party-signature"><b>Pihak Pertama</b><div class="party-role">${escapeHtml(firstPartyRole)}</div><div class="line" id="previewOne"></div><div class="party-identity"><b>${escapeHtml(firstParty)}</b><br>NIP. ${escapeHtml(firstPartyNip)}</div></div><div class="party-signature"><b>Pihak Kedua</b><div class="party-role">Peminjam</div><div class="line" id="previewTwo"></div><div class="party-identity"><b>${escapeHtml(secondParty)}</b><br>NIP. ${escapeHtml(secondPartyNip)}</div></div><div class="approver"><b>Mengetahui</b><br>Kepala Balai Pelatihan SDM<br>Komdigi Manado<div class="line" id="previewThree"></div><b>${escapeHtml(approvingParty)}</b><br>NIP. ${escapeHtml(approvingPartyNip)}</div></div>`;
+        <div class="signature-preview"><div class="party-signature"><b>Pihak Pertama</b><div class="party-role">${escapeHtml(firstPartyRole)}</div>${ttdTag(firstParty)}<div class="line" id="previewOne"></div><div class="party-identity"><b>${escapeHtml(firstParty)}</b><br>NIP. ${escapeHtml(firstPartyNip)}</div></div><div class="party-signature"><b>Pihak Kedua</b><div class="party-role">Peminjam</div>${ttdTag(secondParty)}<div class="line" id="previewTwo"></div><div class="party-identity"><b>${escapeHtml(secondParty)}</b><br>NIP. ${escapeHtml(secondPartyNip)}</div></div><div class="approver"><b>Mengetahui</b><br>Kepala Balai Pelatihan SDM<br>Komdigi Manado${ttdTag(approvingParty)}<div class="line" id="previewThree"></div><b>${escapeHtml(approvingParty)}</b><br>NIP. ${escapeHtml(approvingPartyNip)}</div></div>`;
       applySignatureImages();
     }
+
     function renderReturnPreview() {
       const data = { ...(state.returnForm || {}), ...formData($('#returnForm')) };
       const loan = state.loan || {};
@@ -931,8 +958,7 @@
       $('#returnPreview').innerHTML = `
         <div class="loan-letterhead"><img src="kop_logo.jpeg" alt="Kop surat Kementerian Komunikasi dan Digital"></div>
         <h2>FORMULIR PENGEMBALIAN BARANG</h2>
-        <h2>DINAS OPERASIONAL/FUNGSIONAL</h2>
-        <h2>(BLSDM Komdigi Manado)</h2>
+        <h2>BALAI PELATIHAN SUMBER DAYA MANUSIA KOMUNIKASI DAN DIGITAL MANADO</h2>
         <div class="loan-body">
           <p>Saya yang bertanda tangan di bawah ini:</p>
           <div class="loan-lines"><div class="loan-line"><span>Nama</span><span>:</span><span class="value">${escapeHtml(borrower)}</span></div><div class="loan-line"><span>NIP</span><span>:</span><span class="value">${escapeHtml(borrowerNip)}</span></div><div class="loan-line"><span>Pangkat/Golongan</span><span>:</span><span class="value">${escapeHtml(data.pangkatPengembalian || loan.pangkat || '')}</span></div><div class="loan-line"><span>Jabatan</span><span>:</span><span class="value">${escapeHtml(borrowerRole)}</span></div></div>
@@ -940,7 +966,7 @@
           <div class="loan-lines"><div class="loan-line"><span>Nama/Tipe Barang</span><span>:</span><span class="value">${escapeHtml(data.kendaraanPengembalian || loan.merk || '')}</span></div><div class="loan-line"><span>Nomor Inventaris Barang</span><span>:</span><span class="value">${escapeHtml(data.nopolPengembalian || loan.nopol || '')}</span></div><div class="loan-line"><span>Tanggal Pengembalian</span><span>:</span><span class="value">${escapeHtml(formatDateIndonesia(data.tanggalKembali, ''))}</span></div><div class="loan-line"><span>Nomor BAST Peminjaman</span><span>:</span><span class="value">${escapeHtml(data.nomorPeminjamanKembali || '')}</span></div></div>
           <p>Demikian Formulir Pengembalian Barang ini dibuat untuk dipergunakan sebagaimana mestinya.</p>
           <div class="loan-sign-date">${escapeHtml(formatDateIndonesia(data.tanggalKembali))}</div>
-          <div class="loan-signature"><div class="signature-role">Peminjam,</div><div class="space">${state.returnSignature ? `<img src="${state.returnSignature}" alt="Tanda tangan peminjam">` : ''}</div><strong>${escapeHtml(borrower)}</strong><div class="signature-nip">NIP. ${escapeHtml(borrowerNip)}</div></div>
+          <div class="loan-signature"><div class="signature-role">Peminjam,</div>${ttdTag(borrower)}<div class="space">${state.returnSignature ? `<img src="${state.returnSignature}" alt="Tanda tangan peminjam">` : ''}</div><strong>${escapeHtml(borrower)}</strong><div class="signature-nip">NIP. ${escapeHtml(borrowerNip)}</div></div>
         </div>`;
     }
 
@@ -963,7 +989,7 @@
       $('#documentPreview').innerHTML = `
         <div class="letterhead"><img src="kop_logo.jpeg" alt="Kop surat instansi"></div>
         <div class="doc-subtitle">BERITA ACARA SERAH TERIMA ${isReturn ? 'PENGEMBALIAN' : 'PEMINJAMAN'} BARANG MILIK NEGARA</div>
-        <h3>OPERASIONAL / FUNGSIONAL</h3>
+        <h3>BALAI PELATIHAN SUMBER DAYA MANUSIA KOMUNIKASI DAN DIGITAL MANADO</h3>
         <div class="doc-number">Nomor: ${escapeHtml(text(data.nomorBerita))}</div>
         <p>Pada hari ini, tanggal <b>${escapeHtml(formatDateIndonesiaWords(data.tanggalBerita))}</b>, bertempat di <b>${escapeHtml(text(data.tempatBerita))}</b>, kami yang bertanda tangan di bawah ini:</p>
         <div class="loan-lines"><div class="loan-line"><span>1. Nama</span><span>:</span><span class="value">${escapeHtml(firstParty)}</span></div><div class="loan-line"><span>NIP</span><span>:</span><span class="value">${escapeHtml(firstPartyNip)}</span></div><div class="loan-line"><span>Pangkat/Golongan</span><span>:</span><span class="value">${escapeHtml(FIRST_PARTY_RANK)}</span></div><div class="loan-line"><span>Jabatan</span><span>:</span><span class="value">${escapeHtml(firstPartyRole)}</span></div></div>
@@ -975,7 +1001,7 @@
         <div class="clause"><h4>Pasal 2</h4><p>Petunjuk teknis pengawasan dan pengendalian Barang Milik Negara digunakan sebagai acuan bagi setiap unit kerja di lingkungan Kementerian Komunikasi dan Informatika dalam pelaksanaan tugas dan fungsinya yang berkaitan dengan pengawasan dan pengendalian Barang Milik Negara.</p></div>
         <div class="clause"><h4>Pasal 3</h4><p>Ketentuan mengenai Petunjuk Teknis Pelaksanaan Pengawasan dan Pengendalian Barang Milik Negara di Lingkungan Kementerian Komunikasi dan Informatika sebagaimana dimaksud dalam <b>Pasal 1</b> tercantum dalam Lampiran yang merupakan bagian tidak terpisahkan dari Peraturan Menteri ini.</p></div>
         <div class="clause"><h4>Pasal 4</h4><p>Peraturan Menteri ini mulai berlaku pada tanggal diundangkan. Agar setiap orang mengetahuinya, memerintahkan Pengundangan Peraturan Menteri ini dengan penempatannya dalam Berita Negara Republik Indonesia.</p></div>
-        <div class="signature-preview"><div class="party-signature"><b>Pihak Pertama</b><div class="party-role">${escapeHtml(firstPartyRole)}</div><div class="line" id="previewOne"></div><div class="party-identity"><b>${escapeHtml(firstParty)}</b><br>NIP. ${escapeHtml(firstPartyNip)}</div></div><div class="party-signature"><b>Pihak Kedua</b><div class="party-role">${escapeHtml(secondPartyRole)}</div><div class="line" id="previewTwo"></div><div class="party-identity"><b>${escapeHtml(secondParty)}</b><br>NIP. ${escapeHtml(secondPartyNip)}</div></div><div class="approver"><b>Mengetahui</b><br>Kepala Balai Pelatihan SDM<br>Komdigi Manado<div class="line" id="previewThree"></div><b>${escapeHtml(approvingParty)}</b><br>NIP. ${escapeHtml(approvingPartyNip)}</div></div>`;
+        <div class="signature-preview"><div class="party-signature"><b>Pihak Pertama</b><div class="party-role">${escapeHtml(firstPartyRole)}</div>${ttdTag(firstParty)}<div class="line" id="previewOne"></div><div class="party-identity"><b>${escapeHtml(firstParty)}</b><br>NIP. ${escapeHtml(firstPartyNip)}</div></div><div class="party-signature"><b>Pihak Kedua</b><div class="party-role">${escapeHtml(secondPartyRole)}</div>${ttdTag(secondParty)}<div class="line" id="previewTwo"></div><div class="party-identity"><b>${escapeHtml(secondParty)}</b><br>NIP. ${escapeHtml(secondPartyNip)}</div></div><div class="approver"><b>Mengetahui</b><br>Kepala Balai Pelatihan SDM<br>Komdigi Manado${ttdTag(approvingParty)}<div class="line" id="previewThree"></div><b>${escapeHtml(approvingParty)}</b><br>NIP. ${escapeHtml(approvingPartyNip)}</div></div>`;
       applySignatureImages();
     }
 
