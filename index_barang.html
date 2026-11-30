@@ -230,6 +230,9 @@
     .loan-preview p { margin: 0 0 7px; text-align: justify; }
     .loan-lines { margin: 8px 0 8px; }
     .loan-line { display: grid; grid-template-columns: 180px 16px minmax(0, 1fr); min-height: 27px; }
+    .loan-line--single-line-label { grid-template-columns: minmax(205px, 30%) 16px minmax(0, 1fr); }
+    .loan-line--single-line-label > span:first-child { white-space: nowrap; }
+    .loan-label-nowrap { white-space: nowrap; }
     .loan-line .value { overflow-wrap: anywhere; min-height: 22px; }
     .loan-sign-date { margin: 24px 0 0 auto; width: min(250px, 100%); text-align: center; }
     .loan-signature { margin: 8px 0 0 auto; width: min(250px, 100%); text-align: center; line-height: 1.5; }

@@ -2936,13 +2936,15 @@
         for (const line of clone.querySelectorAll('.loan-line')) {
           const cells = [...line.children];
           if (cells.length < 3) continue;
+          const hasSingleLineLabel = cells[0].classList.contains('loan-label-nowrap');
+          if (hasSingleLineLabel) cells[0].style.whiteSpace = 'nowrap';
           const table = document.createElement('table');
           table.setAttribute('width', '100%');
           table.setAttribute('cellspacing', '0');
           table.setAttribute('cellpadding', '0');
           table.style.cssText = 'width:100%;table-layout:fixed;border-collapse:collapse;margin:0;';
           const row = table.insertRow();
-          [34, 4, 62].forEach((width, cellIndex) => {
+          (hasSingleLineLabel ? [36, 4, 60] : [34, 4, 62]).forEach((width, cellIndex) => {
             const cell = row.insertCell();
             cell.setAttribute('width', `${width}%`);
             cell.style.cssText = `width:${width}%;padding:2pt 2pt;vertical-align:top;`;
@@ -3085,6 +3087,7 @@
           .loan-preview .loan-body { margin-top: 20pt; }
           .preview .doc-table { width: 100%; border-collapse: collapse; margin: 8pt 0; }
           .preview .doc-table td { padding: 2pt 3pt; vertical-align: top; }
+          .loan-label-nowrap { white-space: nowrap; }
           .preview .clause { margin-top: 12pt; }
           .preview .clause h4 { margin: 0 0 4pt; text-align: center; font-weight: bold; text-decoration: underline; }
           .ttd-pengirim-label { display: block; position: relative; left: 8mm; text-align: center; color: #111; font-family: Arial, sans-serif; font-size: 12pt; font-weight: normal; letter-spacing: normal; }
