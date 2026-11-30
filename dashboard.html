@@ -3077,8 +3077,11 @@
           .preview .clause h4 { margin: 0 0 4pt; text-align: center; font-weight: bold; text-decoration: underline; }
           .ttd-pengirim-label { display: block; position: relative; left: 8mm; text-align: center; color: #111; font-family: Arial, sans-serif; font-size: 12pt; font-weight: normal; letter-spacing: normal; }
           .loan-sign-date, .loan-signature { width: 190pt; margin: 18pt 0 0 auto; text-align: center; }
+          .loan-signature .ttd-pengirim-label:not(.ttd-manual) { margin: 27pt 0 0; }
           .loan-signature .space { height: 45pt; margin: 3pt 0; text-align: center; }
+          .loan-signature .ttd-pengirim-label:not(.ttd-manual) + .space { height: 27pt; margin: 0; }
           .loan-signature .space img { max-width: 100%; max-height: 42pt; }
+          .loan-signature .ttd-pengirim-label:not(.ttd-manual) + .space img { max-height: 24pt; }
         `;
         const title = kind === 'bast' ? activeRoute.mode === 'return' ? 'berita-acara-pengembalian' : 'berita-acara-peminjaman' :
           kind === 'extension' ? 'formulir-perpanjangan' : kind === 'return' ? 'formulir-pengembalian' : 'formulir-peminjaman';

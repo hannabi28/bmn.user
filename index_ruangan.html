@@ -240,6 +240,7 @@
     .loan-sign-date { margin: 24px 0 0 auto; width: min(250px, 100%); text-align: center; }
     .loan-signature { margin: 8px 0 0 auto; width: min(250px, 100%); text-align: center; line-height: 1.5; }
     .loan-signature .signature-role, .loan-signature .signature-nip { display: block; }
+    .loan-signature .ttd-pengirim-label:not(.ttd-manual) { margin: 36px 0 0; }
     .loan-signature .space {
       height: 78px;
       margin: 6px 0 9px;
@@ -248,6 +249,8 @@
       justify-content: center;
       overflow: hidden;
     }
+    .loan-signature .ttd-pengirim-label:not(.ttd-manual) + .space { height: 36px; margin: 0; }
+    .loan-signature .ttd-pengirim-label:not(.ttd-manual) + .space img { max-height: 32px; }
     .loan-signature .space img {
       display: block;
       max-width: 100%;
@@ -438,6 +441,8 @@
       body.printing-loan .loan-signature { margin-top: 5mm; }
       body.printing-loan .loan-signature .space { height: 22mm; margin: 2mm 0 2mm; }
       body.printing-loan .loan-signature .space img { max-height: 20mm; }
+      body.printing-loan .loan-signature .ttd-pengirim-label:not(.ttd-manual) + .space { height: 9mm; margin: 0; }
+      body.printing-loan .loan-signature .ttd-pengirim-label:not(.ttd-manual) + .space img { max-height: 8mm; }
       body.printing-extension .topbar,
       body.printing-extension .intro,
       body.printing-extension .tabs,
