@@ -328,6 +328,7 @@
     .dashboard-hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(280px, .95fr); height: 202px; overflow: hidden; border-radius: 10px; background: #dceeff; box-shadow: 0 9px 22px #07539a16; }
     .dashboard-hero-copy { padding: 28px 26px; background: linear-gradient(105deg, #e6f5ff, #c9e8ff); }
     .dashboard-hero h2 { margin: 0 0 9px; color: #0759b9; font: 800 35px/1.05 Arial, sans-serif; }
+    .dashboard-hero h2 .agency-name { display: block; font-size: 16px; line-height: 1.2; }
     .dashboard-hero p { max-width: 360px; margin: 0; color: #255988; font: 13px/1.5 Arial, sans-serif; }
     .hero-pills { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 19px; }
     .hero-pills span { padding: 7px 11px; border-radius: 99px; background: #ffe044; color: #174679; font: bold 11px Arial, sans-serif; }
@@ -490,7 +491,7 @@
     <div class="header-slider" id="headerSlider" aria-label="Banner informasi">
       <div class="header-track" id="headerTrack">
         <img class="header-slide" src="header1.png" alt="Header Balai Pelatihan Sumber Daya Manusia Komunikasi dan Digital Manado">
-        <img class="header-slide" src="header2.png" alt="Header zona integritas BLSDM Komdigi Manado">
+        <img class="header-slide" src="header2.png" alt="Header zona integritas Balai Pelatihan Sumber Daya Manusia Komunikasi dan Digital Manado">
       </div>
       <button class="header-control prev" id="headerPrevious" type="button" aria-label="Gambar sebelumnya">&lt;</button>
       <button class="header-control next" id="headerNext" type="button" aria-label="Gambar berikutnya">&gt;</button>
@@ -520,7 +521,7 @@
     <section class="panel dashboard-panel active" id="dashboard">
       <div class="dashboard-hero">
         <div class="dashboard-hero-copy">
-          <h2>e-BMN<br>BLSDM KOMDIGI MANADO</h2>
+          <h2>e-BMN<br><span class="agency-name">Balai Pelatihan Sumber Daya Manusia Komunikasi dan Digital Manado</span></h2>
           <p>Sistem Elektronik Manajemen Barang Milik Negara<br>Kementerian Komunikasi dan Digital</p>
           <div class="hero-pills"><span>Mudah</span><span>Cepat</span><span>Transparan</span></div>
         </div>
@@ -736,7 +737,10 @@
         window.parent.postMessage(message, '*');
       }
     }
-    const text = (value, fallback = '') => value || fallback;
+    const expandAgencyName = (value) => typeof value === 'string'
+      ? value.replace(/\bBLSDM\s+Komdigi\s+Manado\b/gi, 'Balai Pelatihan Sumber Daya Manusia Komunikasi dan Digital Manado')
+      : value;
+    const text = (value, fallback = '') => expandAgencyName(value || fallback);
     const printedText = (value, blank, fallback = '', wide = false) => blank ? `<span class="handwrite-space${wide ? ' wide' : ''}"></span>` : escapeHtml(text(value, fallback));
     const printedLine = (value, blank, fallback = '') => blank ? '&nbsp;' : escapeHtml(text(value, fallback));
     const manualBastNumber = '';
@@ -953,7 +957,7 @@
     fillForm('returnForm', state.returnForm);
     fillForm('documentForm', state.document);
 
-    // ── Daftar penandatangan internal BLSDM Komdigi Manado ──────────────────
+    // ── Daftar penandatangan internal Balai Pelatihan Sumber Daya Manusia Komunikasi dan Digital Manado ──
     const INTERNAL_SIGNATORIES = [
       'Arsyad','Meilan F. Motulo','Christopel Herman Kanter','Asriani Purnama',
       'Femy F. Umboh','Irfan Suhanta','Qurata Ayuni','Sabina H.M. Supit',
