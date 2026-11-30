@@ -953,7 +953,7 @@
         <p>Dalam hal ini bertindak untuk dan atas nama BLSDM Komdigi Manado selaku penanggung jawab/pengelola Barang Milik Negara, selanjutnya disebut <b>Pihak Pertama</b>.</p>
         <div class="loan-lines"><p><b>2.</b></p><div class="loan-line"><span>Nama</span><span>:</span><span class="value">${escapeHtml(secondParty)}</span></div><div class="loan-line"><span>NIP</span><span>:</span><span class="value">${escapeHtml(secondPartyNip)}</span></div><div class="loan-line"><span>Pangkat/Golongan</span><span>:</span><span class="value">${escapeHtml(data.pangkatPengembalian || loan.pangkat || '')}</span></div><div class="loan-line"><span>Jabatan</span><span>:</span><span class="value">${escapeHtml(secondPartyRole)}</span></div></div>
         <p>Dalam hal ini bertindak selaku peminjam Barang Milik Negara, selanjutnya disebut <b>Pihak Kedua</b>.</p>
-        <div class="clause"><h4>PERNYATAAN SERAH TERIMA</h4><p>1. Pihak Kedua telah mengembalikan dan Pihak Pertama telah menerima Barang Milik Negara dengan rincian:</p><table class="doc-table"><tr><td>Nama/Tipe Barang</td><td>: ${escapeHtml(vehicle)}</td></tr><tr><td>Nomor Inventaris Barang</td><td>: ${escapeHtml(plate)}</td></tr><tr><td>Tanggal Pengembalian</td><td>: ${escapeHtml(formatDateIndonesia(data.tanggalBerita))}</td></tr><tr><td>Nomor BAST Peminjaman</td><td>: ${escapeHtml(text(data.nomorBastPengembalian || data.nomorBerita || data.nomorPeminjaman || loan.nomorPeminjaman))}</td></tr></table><p>2. Barang diserahkan dalam kondisi baik dan lengkap, dengan kelengkapannya meliputi:</p><ol type="a"><li>Kelengkapan utama;</li><li>Dokumen barang;</li><li>Aksesori atau perlengkapan pendukung jika ada; dan</li><li>Kelengkapan barang lainnya jika ada.</li></ol><p>3. Kondisi dan catatan pemeriksaan: ${escapeHtml(text(data.rincianBerita || data.ketentuanKhusus))}</p></div>
+        <div class="clause"><h4>PERNYATAAN SERAH TERIMA</h4><p>1. Pihak Kedua telah mengembalikan dan Pihak Pertama telah menerima Barang Milik Negara dengan rincian:</p><table class="doc-table"><tr><td>Nama/Tipe Barang</td><td>: ${escapeHtml(vehicle)}</td></tr><tr><td>Nomor Inventaris Barang</td><td>: ${escapeHtml(plate)}</td></tr><tr><td>Tanggal Pengembalian</td><td>: ${escapeHtml(formatDateIndonesia(data.tanggalBerita))}</td></tr><tr><td>Nomor BAST Peminjaman</td><td>: ${escapeHtml(text(data.nomorBastPengembalian || data.nomorBastPeminjaman || ''))}</td></tr></table><p>2. Barang diserahkan dalam kondisi baik dan lengkap, dengan kelengkapannya meliputi:</p><ol type="a"><li>Kelengkapan utama;</li><li>Dokumen barang;</li><li>Aksesori atau perlengkapan pendukung jika ada; dan</li><li>Kelengkapan barang lainnya jika ada.</li></ol><p>3. Kondisi dan catatan pemeriksaan: ${escapeHtml(text(data.rincianBerita || data.ketentuanKhusus))}</p></div>
         <div class="signature-preview"><div class="party-signature"><b>Pihak Pertama</b><div class="party-role">${escapeHtml(firstPartyRole)}</div>${ttdTag(firstParty)}<div class="line" id="previewOne"></div><div class="party-identity"><b>${escapeHtml(firstParty)}</b><br>NIP. ${escapeHtml(firstPartyNip)}</div></div><div class="party-signature"><b>Pihak Kedua</b><div class="party-role">Peminjam</div>${ttdTag(secondParty)}<div class="line" id="previewTwo"></div><div class="party-identity"><b>${escapeHtml(secondParty)}</b><br>NIP. ${escapeHtml(secondPartyNip)}</div></div><div class="approver"><b>Mengetahui</b><br>Kepala Balai Pelatihan SDM<br>Komdigi Manado${ttdTag(approvingParty)}<div class="line" id="previewThree"></div><b>${escapeHtml(approvingParty)}</b><br>NIP. ${escapeHtml(approvingPartyNip)}</div></div>`;
       applySignatureImages();
     }
@@ -1123,6 +1123,8 @@
         return;
       }
       if ($('#returnForm').checkValidity()) notifyParent('bmn:return-saved', { returnData: state.returnForm, returnSignature: state.returnSignature || '', returnId: state.parentReturnId || null });
+      const linkedBastNumber = state.document?.nomorBastPengembalian || state.document?.nomorBastPeminjaman ||
+        (state.document?.jenisBerita === 'peminjaman' ? state.document.nomorBerita : '') || '';
       state.document = {
         ...(state.document || {}),
         jenisBerita: 'pengembalian',
@@ -1130,7 +1132,7 @@
         pihakKedua: state.returnForm.namaPengembalian || '',
         kendaraanBerita: state.returnForm.kendaraanPengembalian || '',
         nopolBerita: state.returnForm.nopolPengembalian || '',
-        nomorBastPengembalian: state.returnForm.nomorPeminjamanKembali || '',
+        nomorBastPengembalian: linkedBastNumber,
         rincianBerita: state.returnForm.kondisiKembali || ''
       };
       save();
@@ -1208,7 +1210,10 @@
         state.loan = { ...(message.loan || {}) };
         state.returnForm = message.newReturn ? {} : { ...(message.returnData || {}) };
         state.returnSignature = message.newReturn ? '' : message.returnSignature || '';
-        state.document = message.newReturn ? {} : { ...(message.document || {}) };
+        const linkedBast = message.document || {};
+        const linkedBastNumber = linkedBast.nomorBastPeminjaman || linkedBast.nomorBastPengembalian ||
+          (linkedBast.jenisBerita === 'peminjaman' ? linkedBast.nomorBerita : '') || '';
+        state.document = message.newReturn ? { nomorBastPengembalian: linkedBastNumber } : { ...(message.document || {}) };
         $('#returnForm').reset();
         $('#documentForm').reset();
         fillForm('returnForm', state.returnForm);
@@ -1229,7 +1234,7 @@
             jabatanKedua: state.loan.jabatan || '',
             kendaraanBerita: state.returnForm.kendaraanPengembalian || '',
             nopolBerita: state.returnForm.nopolPengembalian || '',
-            nomorBastPengembalian: state.returnForm.nomorPeminjamanKembali || '',
+            nomorBastPengembalian: linkedBastNumber,
             rincianBerita: state.returnForm.kondisiKembali || ''
           };
         }

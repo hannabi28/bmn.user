@@ -626,8 +626,6 @@
         </div>
         <div class="section-title">Kondisi serah terima</div>
         <div class="form-grid">
-          <div><label for="odometer">Kilometer akhir</label><input id="odometer" name="odometer" type="number" min="0"></div>
-          <div><label for="bahanBakar">Kondisi bahan bakar</label><input id="bahanBakar" name="bahanBakar"></div>
           <div class="field full"><label for="kondisiKembali">Kondisi ruangan dan perangkat</label><textarea id="kondisiKembali" name="kondisiKembali" required placeholder="Jelaskan kondisi ruangan, kerusakan, atau perangkat yang dikembalikan"></textarea></div>
           <div class="field full"><label for="catatanPengembalian">Catatan pemeriksaan</label><textarea id="catatanPengembalian" name="catatanPengembalian"></textarea></div>
           <div class="loan-signature-input">
@@ -657,6 +655,7 @@
             <div class="section-title">Identitas berita acara</div>
             <div class="form-grid">
               <div><label for="nomorBerita">Nomor berita acara</label><input id="nomorBerita" name="nomorBerita" placeholder="Contoh: 001/BAST/BLSDM.71/UM.02.02/2026" required></div>
+              <div><label for="nomorBastPeminjaman">Nomor BAST Peminjaman</label><input id="nomorBastPeminjaman" name="nomorBastPeminjaman" placeholder="Isi nomor BAST peminjaman"></div>
               <div><label for="tempatBerita">Tempat</label><input id="tempatBerita" name="tempatBerita" required></div>
               <div><label for="tanggalBerita">Tanggal</label><input id="tanggalBerita" name="tanggalBerita" type="date" required></div>
               <div><label for="jenisBerita">Jenis berita acara</label><select id="jenisBerita" name="jenisBerita"><option value="peminjaman">Serah terima peminjaman</option><option value="perpanjangan">Perpanjangan peminjaman</option><option value="pengembalian">Serah terima pengembalian</option></select></div>
@@ -1069,7 +1068,7 @@
         <p>Dalam hal ini bertindak untuk dan atas nama (satker) selaku penanggung jawab/pengelola ruangan dinas/instansi, selanjutnya disebut <b>Pihak Pertama</b>.</p>
         <div class="party-identity"><b class="party-number">2.</b><div class="loan-lines"><div class="loan-line"><span>Nama</span><span>:</span><span class="value">${printedLine(secondParty, blank || manualSecond)}</span></div><div class="loan-line"><span>NIP</span><span>:</span><span class="value">${printedLine(secondPartyNip, blank || manualSecond)}</span></div><div class="loan-line"><span>Pangkat/Golongan</span><span>:</span><span class="value">${printedLine(secondPartyRank, blank || manualSecond)}</span></div><div class="loan-line"><span>Jabatan</span><span>:</span><span class="value">${printedLine(secondPartyRole, blank || manualSecond)}</span></div></div></div>
         <p>Dalam hal ini bertindak selaku peminjam ruangan dinas/instansi, selanjutnya disebut <b>Pihak Kedua</b>.</p>
-        <div class="clause"><h4>PERNYATAAN SERAH TERIMA</h4><p>1. Pihak Kedua telah mengembalikan dan Pihak Pertama telah menerima ruangan dinas/instansi dengan rincian:</p><table class="doc-table"><tr><td>Ruangan</td><td>: ${printedText(vehicle, blank, '', true)}</td></tr><tr><td>Perangkat yang Dipinjam</td><td>: ${printedText(plate, blank, '', true)}</td></tr><tr><td class="loan-label-nowrap">Tanggal Selesai Kegiatan</td><td>: ${printedText(formatDate(data.tanggalBerita, ''), blank)}</td></tr><tr><td>Nomor BAST Peminjaman</td><td>: ${printedText(data.nomorPeminjaman || loan.nomorPeminjaman, blank)}</td></tr></table><p>2. Ruangan dinas/instansi diserahkan dalam kondisi baik dan lengkap, dengan perangkatnya meliputi:</p><ol type="a"><li>Ruang Kelas Karangetang &amp; Ruang Kelas Klabat;</li><li>Monitor 50;</li><li>Keyboard 50;</li><li>Mouse 50;</li><li>TV 2;</li><li>Sound System 2;</li><li>Meja 52; dan</li><li>Kursi 52.</li></ol><p>3. Kondisi dan catatan pemeriksaan: ${printedText(data.rincianBerita || data.ketentuanKhusus, blank, '', true)}</p></div>
+        <div class="clause"><h4>PERNYATAAN SERAH TERIMA</h4><p>1. Pihak Kedua telah mengembalikan dan Pihak Pertama telah menerima ruangan dinas/instansi dengan rincian:</p><table class="doc-table"><tr><td>Ruangan</td><td>: ${printedText(vehicle, blank, '', true)}</td></tr><tr><td>Perangkat yang Dipinjam</td><td>: ${printedText(plate, blank, '', true)}</td></tr><tr><td class="loan-label-nowrap">Tanggal Selesai Kegiatan</td><td>: ${printedText(formatDate(data.tanggalBerita, ''), blank)}</td></tr><tr><td>Nomor BAST Peminjaman</td><td>: ${printedText(data.nomorBastPeminjaman || data.nomorBastPengembalian, blank)}</td></tr></table><p>2. Ruangan dinas/instansi diserahkan dalam kondisi baik dan lengkap, dengan perangkatnya meliputi:</p><ol type="a"><li>Ruang Kelas Karangetang &amp; Ruang Kelas Klabat;</li><li>Monitor 50;</li><li>Keyboard 50;</li><li>Mouse 50;</li><li>TV 2;</li><li>Sound System 2;</li><li>Meja 52; dan</li><li>Kursi 52.</li></ol><p>3. Kondisi dan catatan pemeriksaan: ${printedText(data.rincianBerita || data.ketentuanKhusus, blank, '', true)}</p></div>
         <p>Demikian Berita Acara Serah Terima ini dibuat sebagai dasar pengembalian dan pengendalian terhadap penggunaan ruangan dinas/instansi untuk digunakan sebagaimana mestinya.</p>
         <div class="signature-preview bast-signatures"><div class="bast-signature"><div class="bast-signatory-role" style="height:51pt">Pihak Pertama<br>${escapeHtml(firstPartyRole)}</div>${ttdTag(firstParty)}<div class="bast-signing-gap" id="previewOne"></div><b>${escapeHtml(firstParty)}</b><br>NIP. ${escapeHtml(firstPartyNip)}</div><div class="bast-signature"><div class="bast-signatory-role" style="height:51pt">Pihak Kedua</div><div class="bast-manual-signature-fields"><span class="bast-manual-signature-name"></span><span class="bast-manual-signature-nip">NIP.<span class="handwrite-space"></span></span></div></div><div class="bast-signature bast-knowing"><b>Mengetahui</b><br>Kepala Balai Pelatihan SDM<br>Komdigi Manado${ttdTag(approvingParty)}<div class="bast-signing-gap" id="previewThree"></div><b>${escapeHtml(approvingParty)}</b><br>NIP. ${escapeHtml(approvingPartyNip)}<br>${escapeHtml(approvingPartyRank)}</div></div>`;
       populateSecondPartySignature(data.pihakKedua || loan.nama, data.nipKedua || loan.nip, blank, manualSecond);
@@ -1676,6 +1675,8 @@
         return;
       }
       if ($('#returnForm').checkValidity()) notifyParent('bmn:return-saved', { returnData: state.returnForm, returnSignature: state.returnSignature || '', returnId: state.parentReturnId || null });
+      const linkedBastNumber = state.document?.nomorBastPeminjaman || state.document?.nomorBastPengembalian ||
+        (state.document?.jenisBerita === 'peminjaman' ? state.document.nomorBerita : '') || '';
       state.document = {
         ...(state.document || {}),
         jenisBerita: 'pengembalian',
@@ -1684,7 +1685,7 @@
         kendaraanBerita: state.returnForm.kendaraanPengembalian || '',
         nopolBerita: state.returnForm.nopolPengembalian || '',
         nomorPeminjaman: state.returnForm.nomorPeminjamanKembali || '',
-        nomorBastPengembalian: state.returnForm.nomorPeminjamanKembali || '',
+        nomorBastPeminjaman: linkedBastNumber,
         rincianBerita: state.returnForm.kondisiKembali || ''
       };
       save();
@@ -1787,7 +1788,10 @@
         state.loan = { ...(message.loan || {}) };
         state.returnForm = message.newReturn ? {} : { ...(message.returnData || {}) };
         state.returnSignature = message.newReturn ? '' : message.returnSignature || '';
-        state.document = message.newReturn ? {} : { ...(message.document || {}) };
+        const linkedBast = message.document || {};
+        const linkedBastNumber = linkedBast.nomorBastPeminjaman || linkedBast.nomorBastPengembalian ||
+          (linkedBast.jenisBerita === 'peminjaman' ? linkedBast.nomorBerita : '') || '';
+        state.document = message.newReturn ? { nomorBastPeminjaman: linkedBastNumber } : { ...(message.document || {}) };
         $('#returnForm').reset();
         $('#documentForm').reset();
         fillForm('returnForm', state.returnForm);
@@ -1809,7 +1813,7 @@
             kendaraanBerita: state.returnForm.kendaraanPengembalian || '',
             nopolBerita: state.returnForm.nopolPengembalian || '',
             nomorPeminjaman: state.returnForm.nomorPeminjamanKembali || '',
-            nomorBastPengembalian: state.returnForm.nomorPeminjamanKembali || '',
+            nomorBastPeminjaman: linkedBastNumber,
             rincianBerita: state.returnForm.kondisiKembali || ''
           };
         }

@@ -1272,7 +1272,7 @@
         <p>Dalam hal ini bertindak untuk dan atas nama (satker) selaku penanggung jawab/pengelola kendaraan dinas operasional/fungsional, selanjutnya disebut <b>Pihak Pertama</b>.</p>
         <div class="loan-lines"><div class="loan-line"><span>Nama</span><span>:</span><span class="value">${escapeHtml(secondParty)}</span></div><div class="loan-line"><span>NIP</span><span>:</span><span class="value">${escapeHtml(secondPartyNip)}</span></div><div class="loan-line"><span>Pangkat/Golongan</span><span>:</span><span class="value">${escapeHtml(secondPartyRank)}</span></div><div class="loan-line"><span>Jabatan</span><span>:</span><span class="value">${escapeHtml(secondPartyRole)}</span></div></div>
         <p>Dalam hal ini bertindak selaku peminjam kendaraan dinas operasional/fungsional, selanjutnya disebut <b>Pihak Kedua</b>.</p>
-        <div class="clause"><h4>PERNYATAAN SERAH TERIMA</h4><p>1. Pihak Kedua telah mengembalikan dan Pihak Pertama telah menerima satu unit kendaraan dinas operasional/fungsional dengan rincian:</p><table class="doc-table"><tr><td>Merek/Tipe Kendaraan</td><td>: ${escapeHtml(vehicle)}</td></tr><tr><td>Nomor Polisi Kendaraan</td><td>: ${escapeHtml(plate)}</td></tr><tr><td>Tanggal Pengembalian</td><td>: ${escapeHtml(formatIndonesianDate(text(data.tanggalBerita)))}</td></tr><tr><td>Nomor BAST Peminjaman</td><td>: ${escapeHtml(text(data.nomorBastPeminjaman || loan.nomorPeminjaman))}</td></tr></table><p>2. Kendaraan dinas operasional/fungsional diserahkan dalam kondisi baik dan lengkap, dengan kelengkapannya meliputi:</p><ol type="a"><li>STNK;</li><li>Kunci;</li><li>Kartu BBM (RFID atau sejenisnya jika ada); dan</li><li>Kelengkapan kendaraan lainnya (jika ada).</li></ol><p>3. Kondisi dan catatan pemeriksaan: ${escapeHtml(text(data.rincianBerita || data.ketentuanKhusus))}</p></div>
+        <div class="clause"><h4>PERNYATAAN SERAH TERIMA</h4><p>1. Pihak Kedua telah mengembalikan dan Pihak Pertama telah menerima satu unit kendaraan dinas operasional/fungsional dengan rincian:</p><table class="doc-table"><tr><td>Merek/Tipe Kendaraan</td><td>: ${escapeHtml(vehicle)}</td></tr><tr><td>Nomor Polisi Kendaraan</td><td>: ${escapeHtml(plate)}</td></tr><tr><td>Tanggal Pengembalian</td><td>: ${escapeHtml(formatIndonesianDate(text(data.tanggalBerita)))}</td></tr><tr><td>Nomor BAST Peminjaman</td><td>: ${escapeHtml(text(data.nomorBastPeminjaman || data.nomorBastPengembalian || ''))}</td></tr></table><p>2. Kendaraan dinas operasional/fungsional diserahkan dalam kondisi baik dan lengkap, dengan kelengkapannya meliputi:</p><ol type="a"><li>STNK;</li><li>Kunci;</li><li>Kartu BBM (RFID atau sejenisnya jika ada); dan</li><li>Kelengkapan kendaraan lainnya (jika ada).</li></ol><p>3. Kondisi dan catatan pemeriksaan: ${escapeHtml(text(data.rincianBerita || data.ketentuanKhusus))}</p></div>
         <p>Demikian Berita Acara Serah Terima ini dibuat sebagai dasar pengembalian dan pengendalian terhadap penggunaan kendaraan dinas operasional/fungsional untuk digunakan sebagaimana mestinya.</p>
         <div class="signature-preview bast-signature-preview"><div>Pihak Pertama<br><span class="signature-role">${escapeHtml(firstPartyRole)}</span>${ttdTag(firstParty)}<div class="line" id="previewOne"></div><b>${escapeHtml(firstParty)}</b><br>NIP. ${escapeHtml(firstPartyNip)}</div><div>Pihak Kedua<br><span class="signature-role">Peminjam</span>${ttdTag(secondParty)}<div class="line" id="previewTwo"></div><b>${escapeHtml(secondParty)}</b><br>NIP. ${escapeHtml(secondPartyNip)}</div><div><b>Mengetahui</b><br>Kepala Balai Pelatihan SDM<br>Komdigi Manado${ttdTag(approvingParty)}<div class="line" id="previewThree"></div><b>${escapeHtml(approvingParty)}</b><br>NIP. ${escapeHtml(approvingPartyNip)}</div></div>`;
       applySignatureImages();
@@ -1447,18 +1447,20 @@
         return;
       }
       if ($('#returnForm').checkValidity()) notifyParent('bmn:return-saved', { returnData: state.returnForm, returnSignature: state.returnSignature || '', returnId: state.parentReturnId || null });
+      const linkedBastNumber = state.document?.nomorBastPeminjaman || state.document?.nomorBastPengembalian ||
+        (state.document?.jenisBerita === 'peminjaman' ? state.document.nomorBerita : '') || '';
       state.document = state.document || {};
       state.document.jenisBerita = 'pengembalian';
       state.document.tanggalBerita = state.returnForm.tanggalKembali || '';
       state.document.pihakKedua = state.returnForm.namaPengembalian || '';
       state.document.kendaraanBerita = state.returnForm.kendaraanPengembalian || '';
       state.document.nopolBerita = state.returnForm.nopolPengembalian || '';
-      state.document.nomorBastPeminjaman = state.returnForm.nomorPeminjamanKembali || '';
+      state.document.nomorBastPeminjaman = linkedBastNumber;
       state.document.rincianBerita = state.returnForm.kondisiKembali || '';
       state.document.pihakKedua = state.returnForm.namaPengembalian || '';
       state.document.kendaraanBerita = state.returnForm.kendaraanPengembalian || '';
       state.document.nopolBerita = state.returnForm.nopolPengembalian || '';
-      state.document.nomorBastPeminjaman = state.returnForm.nomorPeminjamanKembali || '';
+      state.document.nomorBastPeminjaman = linkedBastNumber;
       state.document.rincianBerita = state.returnForm.kondisiKembali || '';
       save();
       $('#jenisBerita').value = 'pengembalian';
@@ -1535,7 +1537,10 @@
         state.loan = { ...(message.loan || {}) };
         state.returnForm = message.newReturn ? {} : { ...(message.returnData || {}) };
         state.returnSignature = message.newReturn ? '' : message.returnSignature || '';
-        state.document = message.newReturn ? {} : { ...(message.document || {}) };
+        const linkedBast = message.document || {};
+        const linkedBastNumber = linkedBast.nomorBastPeminjaman || linkedBast.nomorBastPengembalian ||
+          (linkedBast.jenisBerita === 'peminjaman' ? linkedBast.nomorBerita : '') || '';
+        state.document = message.newReturn ? { nomorBastPeminjaman: linkedBastNumber } : { ...(message.document || {}) };
         $('#returnForm').reset();
         $('#documentForm').reset();
         fillForm('returnForm', state.returnForm);
@@ -1556,7 +1561,7 @@
             jabatanKedua: state.loan.jabatan || '',
             kendaraanBerita: state.returnForm.kendaraanPengembalian || '',
             nopolBerita: state.returnForm.nopolPengembalian || '',
-            nomorBastPeminjaman: state.returnForm.nomorPeminjamanKembali || '',
+            nomorBastPeminjaman: linkedBastNumber,
             rincianBerita: state.returnForm.kondisiKembali || ''
           };
         }

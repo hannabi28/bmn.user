@@ -2780,7 +2780,7 @@
             newReturn: !record,
             returnData: record?.data || null,
             returnSignature: record?.signature || '',
-            document: record?.bast || null
+            document: record?.bast || linkedLoan?.bast || null
           }, '*');
           return;
         }

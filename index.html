@@ -216,7 +216,7 @@
           newReturn:mode === 'return' && !restoringSession,
           loan:loan?.data || draft.loan || null,
           signature:signature || draft.loanSignature || '',
-          document:loan?.bast || draft.document || null,
+          document:(loan?.bast || draft.document) ? { ...(loan?.bast || {}), ...(draft.document || {}) } : null,
           extensionData:draft.extension || null,
           extensionSignatures:draft.extensionSignatures || {},
           returnData:draft.returnForm || null,
