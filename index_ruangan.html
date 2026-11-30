@@ -158,6 +158,10 @@
     .ttd-manual { min-height: 18px; }
     .bast-signatures { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 24px; }
     .bast-signing-gap { height: 78px; display: grid; place-items: center; }
+    .signature-preview .ttd-pengirim-label:not(.ttd-manual) { margin: 36px 0 0; }
+    .signature-preview .ttd-pengirim-label:not(.ttd-manual) + .line { height: 36px; margin: 0; }
+    .signature-preview .ttd-pengirim-label:not(.ttd-manual) + .line img { max-height: 32px; }
+    .signature-preview .ttd-pengirim-label:not(.ttd-manual) + .bast-signing-gap { height: 36px; }
     .bast-knowing { grid-column: 1 / -1; width: 50%; justify-self: center; }
     .extension-signature-preview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .extension-signature-preview .line { height: 78px; margin: 6px 0 9px; }
@@ -1340,9 +1344,11 @@
       });
 
       preview.querySelectorAll('.bast-signing-gap').forEach((gap) => {
+        const hasBarcode = gap.previousElementSibling?.matches('.ttd-pengirim-label:not(.ttd-manual)');
+        const height = hasBarcode ? '36px' : '78px';
         gap.style.display = 'block';
-        gap.style.height = '78px';
-        gap.style.lineHeight = '78px';
+        gap.style.height = height;
+        gap.style.lineHeight = height;
         gap.style.textAlign = 'center';
       });
       preview.querySelectorAll('.loan-lines td.value').forEach((cell) => {
@@ -1495,6 +1501,11 @@
         .preview .signature-preview { width: 100%; margin-top: 21pt; border-collapse: collapse; table-layout: fixed; }
         .preview .signature-preview td { padding: 0 4pt; text-align: center; vertical-align: top; }
         .preview .bast-signing-gap { height: 58pt; }
+        .preview .ttd-pengirim-label { display: block; position: relative; left: 8mm; text-align: center; color: #111; font-family: Arial, sans-serif; font-size: 12pt; font-weight: normal; letter-spacing: normal; }
+        .preview .ttd-pengirim-label:not(.ttd-manual) { margin: 27pt 0 0; }
+        .preview .ttd-pengirim-label:not(.ttd-manual) + .line { height: 27pt; margin: 0; }
+        .preview .ttd-pengirim-label:not(.ttd-manual) + .line img { max-height: 24pt; }
+        .preview .ttd-pengirim-label:not(.ttd-manual) + .bast-signing-gap { height: 27pt; }
         .preview .bast-manual-signature-fields table { width: 127.5pt; margin: 48pt auto 0; border-collapse: collapse; }
         .preview .bast-manual-signature-name, .preview .bast-manual-signature-nip .handwrite-space { border-bottom: 0; }
         .preview .bast-signatures { page-break-inside: avoid; }

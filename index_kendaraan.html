@@ -159,6 +159,9 @@
     .signature-preview img { max-height: 57px; max-width: 100%; }
     .ttd-pengirim-label { display: block; position: relative; left: 8mm; text-align: center; font-family: Arial, sans-serif; font-size: 12px; color: #111; font-weight: normal; margin: 6px 0 2px; letter-spacing: normal; min-height: 18px; }
     .ttd-manual { min-height: 18px; }
+    .signature-preview .ttd-pengirim-label:not(.ttd-manual) { margin: 36px 0 0; }
+    .signature-preview .ttd-pengirim-label:not(.ttd-manual) + .line { height: 36px; margin: 0; }
+    .signature-preview .ttd-pengirim-label:not(.ttd-manual) + .line img { max-height: 32px; }
     .bast-signature-preview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .bast-signature-preview .signature-role { display: inline-block; min-height: 3em; }
     .bast-signature-preview > div:last-child { grid-column: 1 / -1; width: 50%; justify-self: center; }

@@ -2975,6 +2975,16 @@
           if (!approver && signatures.classList.contains('bast-signature-preview')) approver = children[children.length - 1];
           const parties = children.filter((child) => child !== approver);
           if (!parties.length) continue;
+          const setBarcodeSpacing = (party) => {
+            const label = party.querySelector('.ttd-pengirim-label:not(.ttd-manual)');
+            if (!label) return;
+            label.style.margin = '27pt 0 0';
+            const gap = label.nextElementSibling;
+            if (!gap || (!gap.classList.contains('line') && !gap.classList.contains('bast-signing-gap'))) return;
+            gap.style.height = '27pt';
+            gap.style.margin = '0';
+            gap.querySelectorAll('img').forEach((image) => { image.style.maxHeight = '24pt'; });
+          };
           const table = document.createElement('table');
           table.setAttribute('width', '100%');
           table.setAttribute('cellspacing', '0');
@@ -3004,6 +3014,7 @@
               image.style.maxHeight = '38pt';
               image.style.maxWidth = '100%';
             });
+            setBarcodeSpacing(party);
             cell.appendChild(party);
           });
           if (approver) {
@@ -3018,6 +3029,7 @@
               image.style.maxHeight = '38pt';
               image.style.maxWidth = '100%';
             });
+            setBarcodeSpacing(approver);
             cell.appendChild(approver);
           }
           signatures.replaceWith(table);
@@ -3076,6 +3088,10 @@
           .preview .clause { margin-top: 12pt; }
           .preview .clause h4 { margin: 0 0 4pt; text-align: center; font-weight: bold; text-decoration: underline; }
           .ttd-pengirim-label { display: block; position: relative; left: 8mm; text-align: center; color: #111; font-family: Arial, sans-serif; font-size: 12pt; font-weight: normal; letter-spacing: normal; }
+          .signature-preview .ttd-pengirim-label:not(.ttd-manual) { margin: 27pt 0 0; }
+          .signature-preview .ttd-pengirim-label:not(.ttd-manual) + .line { height: 27pt; margin: 0; }
+          .signature-preview .ttd-pengirim-label:not(.ttd-manual) + .line img { max-height: 24pt; }
+          .signature-preview .ttd-pengirim-label:not(.ttd-manual) + .bast-signing-gap { height: 27pt; }
           .loan-sign-date, .loan-signature { width: 190pt; margin: 18pt 0 0 auto; text-align: center; }
           .loan-signature .ttd-pengirim-label:not(.ttd-manual) { margin: 27pt 0 0; }
           .loan-signature .space { height: 45pt; margin: 3pt 0; text-align: center; }
