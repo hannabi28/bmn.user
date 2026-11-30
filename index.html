@@ -145,7 +145,7 @@
         return value;
       };
       const updateCount = () => { document.getElementById('submissionCount').textContent = `${readSubmissions().length} Pengajuan`; };
-      const saveSubmission = (documentData = {}, archiveDocument = null, archiveError = '') => {
+      const saveSubmission = (documentData = {}, archiveDocument = null, archiveError = '', expectedArchiveType = '') => {
         const submissions = readSubmissions();  
         const existing = submissions.find((item) => item.id === loan.id);
         const submission = {
@@ -164,6 +164,13 @@
         if (existing) submissions.splice(submissions.indexOf(existing), 1, submission); else submissions.unshift(submission);
         localStorage.setItem('bmn-user-submissions-v1', JSON.stringify(submissions));
         updateCount();
+        if (archiveDocument && archiveDocument.type !== expectedArchiveType) {
+          const reason = `Jenis arsip tidak sesuai; dokumen ${expectedArchiveType || 'yang diminta'} tidak dikirim.`;
+          console.error('Arsip Google Drive tidak dikirim.', reason);
+          success.textContent = reason;
+          success.classList.add('visible');
+          return;
+        }
         if (!archiveDocument) {
           const reason = archiveError || 'Pratinjau PDF belum tersedia.';
           console.error('Arsip Google Drive gagal dibuat.', reason);
@@ -316,26 +323,32 @@
       });
       window.addEventListener('message', (event) => {
         if (event.source !== frame.contentWindow || !event.data || event.data.entity !== entity) return;
+        const getSubmissionId = (type) => {
+          const prefix = `${entity}-${type}-`;
+          return loan?.id?.startsWith(prefix)
+            ? loan.id
+            : `${prefix}${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+        };
         if (event.data.type === 'bmn:loan-saved') {
-          loan = { id: `${entity}-loan-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, data: event.data.loan || {} };
+          loan = { ...(loan?.id?.startsWith(`${entity}-loan-`) ? loan : {}), id: getSubmissionId('loan'), data: event.data.loan || {} };
           signature = event.data.signature || '';
           service = 'peminjaman';
-          saveSubmission({}, event.data.archiveDocument, event.data.archiveError);
+          saveSubmission({}, event.data.archiveDocument, event.data.archiveError, 'form');
           return;
         }
         if (event.data.type === 'bmn:extension-saved') {
-          loan = { id: `${entity}-extension-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, data: event.data.extension || {} };
-          saveSubmission({ kind: 'perpanjangan', signatures: event.data.extensionSignatures || {} }, event.data.archiveDocument, event.data.archiveError);
+          loan = { ...(loan?.id?.startsWith(`${entity}-extension-`) ? loan : {}), id: getSubmissionId('extension'), data: event.data.extension || {} };
+          saveSubmission({ kind: 'perpanjangan', signatures: event.data.extensionSignatures || {} }, event.data.archiveDocument, event.data.archiveError, 'form');
           return;
         }
         if (event.data.type === 'bmn:return-saved') {
-          loan = { id: `${entity}-return-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, data: event.data.returnData || {} };
-          saveSubmission({ kind: 'pengembalian', signature: event.data.returnSignature || '' }, event.data.archiveDocument, event.data.archiveError);
+          loan = { ...(loan?.id?.startsWith(`${entity}-return-`) ? loan : {}), id: getSubmissionId('return'), data: event.data.returnData || {} };
+          saveSubmission({ kind: 'pengembalian', signature: event.data.returnSignature || '' }, event.data.archiveDocument, event.data.archiveError, 'form');
           return;
         }
         if (event.data.type === 'bmn:bast-saved' && loan) {
           loan.bast = event.data.document || {};
-          saveSubmission(loan.bast, event.data.archiveDocument, event.data.archiveError);
+          saveSubmission(loan.bast, event.data.archiveDocument, event.data.archiveError, 'bast');
         }
       });
       const tick=()=>{ const now=new Date(); document.getElementById('clockTime').textContent=now.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Makassar'})+' WITA'; document.getElementById('clockDate').textContent=now.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Makassar'}); };

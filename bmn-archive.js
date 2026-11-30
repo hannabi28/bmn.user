@@ -6,6 +6,7 @@
     'bmn:return-saved': { type: 'form', previewId: 'returnPreview', mode: 'printing-return', label: 'Formulir Pengembalian' },
     'bmn:bast-saved': { type: 'bast', previewId: 'documentPreview', mode: 'printing-bast', label: 'Berita Acara' }
   };
+  const pendingSaves = new Map();
 
   function makeInlineImage(sourceImage) {
     if (!sourceImage || !sourceImage.getAttribute('src')) return '';
@@ -92,6 +93,19 @@
     if (!record || !record.id || !archiveDocument || !archiveDocument.type) {
       throw new Error('Data pengajuan atau dokumen PDF tidak lengkap.');
     }
+    const key = `${record.id}:${archiveDocument.type}`;
+    if (pendingSaves.has(key)) return pendingSaves.get(key);
+
+    const pending = saveToDrive(record, archiveDocument);
+    pendingSaves.set(key, pending);
+    try {
+      return await pending;
+    } finally {
+      if (pendingSaves.get(key) === pending) pendingSaves.delete(key);
+    }
+  }
+
+  async function saveToDrive(record, archiveDocument) {
     await fetch(webAppUrl, {
       method: 'POST',
       mode: 'no-cors',

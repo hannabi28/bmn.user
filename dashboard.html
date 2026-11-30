@@ -2236,6 +2236,14 @@
         persistReturns();
       }
 
+      function saveExtensionBast(entity, data, extensionId = null) {
+        const record = extensions.find((item) => item.id === extensionId) ||
+          extensions.find((item) => item.entity === entity && item.name === (data.pihakKedua || ''));
+        if (!record) return;
+        record.bast = { ...(record.bast || {}), ...data, savedAt: new Date().toISOString() };
+        persistExtensions();
+      }
+
       function openReturnTypeDialog() {
         document.getElementById('returnTypeDialog').showModal();
       }
@@ -2603,6 +2611,13 @@
           showArchiveSyncStatus(`Data formulir tersimpan, tetapi PDF belum dikirim ke Google Drive. ${reason}`, true);
           return;
         }
+        const expectedArchiveType = message.type === 'bmn:bast-saved' ? 'bast' : 'form';
+        if (message.archiveDocument.type !== expectedArchiveType) {
+          const reason = `Jenis arsip tidak sesuai; dokumen ${expectedArchiveType} tidak dikirim.`;
+          console.error('Arsip Google Drive tidak dikirim.', reason);
+          showArchiveSyncStatus(reason, true);
+          return;
+        }
         window.BmnArchive.save(submission, message.archiveDocument).then((cloudRecord) => {
           record.archivePdfUrls = { ...(record.archivePdfUrls || {}), ...(cloudRecord.pdfUrls || {}) };
           if (kind === 'perpanjangan') persistExtensions();
@@ -2717,6 +2732,9 @@
           if (activeRoute.mode === 'return') {
             saveReturnBast(entity, message.document || {}, message.returnId || activeReturnRecordId);
             archiveDashboardRecord(findReturn(message.returnId || activeReturnRecordId), 'pengembalian', message);
+          } else if (activeRoute.mode === 'extension') {
+            saveExtensionBast(entity, message.document || {}, message.extensionId || activeExtensionRecordId);
+            archiveDashboardRecord(findExtension(message.extensionId || activeExtensionRecordId), 'perpanjangan', message);
           } else {
             saveBastForLoan(entity, message.document || {}, message.recordId || activeLoanRecordId);
             archiveDashboardRecord(findLoan(message.recordId || activeLoanRecordId), 'peminjaman', message);
