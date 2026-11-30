@@ -2937,6 +2937,7 @@
           const cells = [...line.children];
           if (cells.length < 3) continue;
           const hasSingleLineLabel = cells[0].classList.contains('loan-label-nowrap');
+          const isActivityDetails = line.closest('.loan-lines')?.classList.contains('loan-lines--activity-details');
           if (hasSingleLineLabel) cells[0].style.whiteSpace = 'nowrap';
           const table = document.createElement('table');
           table.setAttribute('width', '100%');
@@ -2944,7 +2945,7 @@
           table.setAttribute('cellpadding', '0');
           table.style.cssText = 'width:100%;table-layout:fixed;border-collapse:collapse;margin:0;';
           const row = table.insertRow();
-          (hasSingleLineLabel ? [36, 4, 60] : [34, 4, 62]).forEach((width, cellIndex) => {
+          (isActivityDetails ? [36, 4, 60] : [34, 4, 62]).forEach((width, cellIndex) => {
             const cell = row.insertCell();
             cell.setAttribute('width', `${width}%`);
             cell.style.cssText = `width:${width}%;padding:2pt 2pt;vertical-align:top;`;
