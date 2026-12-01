@@ -665,26 +665,6 @@
       background: linear-gradient(110deg, #fff 0%, #e8f4ff 100%);
       box-shadow: 0 3px 12px #062e5926;
     }
-    .topbar-system-brand {
-      display: flex;
-      width: 132px;
-      flex: 0 0 132px;
-      align-items: center;
-      gap: 9px;
-      align-self: stretch;
-      padding: 0 12px;
-      border-radius: 0 0 0 14px;
-      background: linear-gradient(145deg, #08294f, #064780);
-      color: #fff;
-    }
-    .system-brand-mark {
-      color: #13a5df;
-      font-size: 24px;
-      line-height: 1;
-    }
-    .system-brand-copy strong, .system-brand-copy small { display: block; }
-    .system-brand-copy strong { font-size: 11px; letter-spacing: .04em; }
-    .system-brand-copy small { margin-top: 3px; color: #c4d9ee; font-size: 7px; }
     .topbar-left { flex: 1 1 auto; gap: 11px; min-width: 0; padding: 0 12px; }
     .topbar-left .agency { display: none; }
     .topbar-right { flex: 0 0 auto; gap: 8px; }
@@ -761,7 +741,6 @@
       .workspace { width: calc(100% - 205px); margin-left: 205px; }
       .sidebar-collapsed .workspace { width: 100%; margin-left: 0; }
       .topbar { padding-right: 10px; }
-      .topbar-system-brand { width: 118px; flex-basis: 118px; padding: 0 9px; }
       .topbar-left { gap: 8px; padding: 0 8px; }
       .dashboard-logo { width: 96px; height: 36px; }
       .dashboard-brand-copy {
@@ -796,7 +775,6 @@
       .sidebar.open, .sidebar-collapsed .sidebar.open { transform: translateX(0); }
       .workspace, .sidebar-collapsed .workspace { width: 100%; margin-left: 0; }
       .topbar { height: 68px; padding: 0 7px; border-radius: 0 0 11px 11px; }
-      .topbar-system-brand { display: none; }
       .topbar-left { gap: 5px; padding: 0 4px; }
       .topbar-right { gap: 0; }
       .topbar-left .icon-button { width: 32px; height: 32px; flex-basis: 32px; }
@@ -871,10 +849,6 @@
 
     <div class="workspace">
       <header class="topbar">
-        <div class="topbar-system-brand" aria-label="KOMDIGI, Sistem Informasi BMN">
-          <span class="system-brand-mark" aria-hidden="true">✣</span>
-          <span class="system-brand-copy"><strong>KOMDIGI</strong><small>Sistem Informasi BMN</small></span>
-        </div>
         <div class="topbar-left">
           <button class="icon-button" id="menuToggle" type="button" aria-label="Buka atau tutup menu" aria-expanded="false">☰</button>
           <span class="topbar-divider" aria-hidden="true"></span>
