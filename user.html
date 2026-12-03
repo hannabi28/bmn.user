@@ -126,7 +126,11 @@
       const readSubmissions = () => {
         const value = JSON.parse(localStorage.getItem('bmn-user-submissions-v1') || '[]');
         if (!Array.isArray(value)) throw new Error('Data pengajuan pengguna tidak valid.');
-        return value;
+        const retained = window.BmnArchive.retainSubmissions(value);
+        if (retained.length !== value.length) {
+          localStorage.setItem('bmn-user-submissions-v1', JSON.stringify(retained));
+        }
+        return retained;
       };
       const saveSubmission = (documentData = {}, archiveDocument = null, archiveError = '') => {
         const submissions = readSubmissions();

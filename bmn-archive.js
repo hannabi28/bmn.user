@@ -148,5 +148,73 @@
     return response.records;
   }
 
-  window.BmnArchive = { createDocument, save, list };
+  function retainSubmissions(records) {
+    if (!Array.isArray(records)) throw new Error('Data pengajuan pengguna tidak valid.');
+
+    const baselineKey = 'bmn-user-submission-baseline-v1';
+    let baseline;
+    try {
+      baseline = JSON.parse(localStorage.getItem(baselineKey) || 'null');
+    } catch (error) {
+      console.error('Data batas awal pengajuan tidak dapat dibaca.', error);
+      throw new Error('Data batas awal pengajuan tidak valid.');
+    }
+
+    if (!baseline) {
+      const initialRecords = records
+        .filter((record) => record && record.id)
+        .slice()
+        .sort((left, right) => String(right.submittedAt || '').localeCompare(String(left.submittedAt || '')));
+      baseline = {
+        startedAt: new Date().toISOString(),
+        retainedIds: initialRecords.slice(0, 8).map((record) => String(record.id)),
+        excludedIds: initialRecords.slice(8).map((record) => String(record.id))
+      };
+      localStorage.setItem(baselineKey, JSON.stringify(baseline));
+    }
+
+    if (!baseline || typeof baseline.startedAt !== 'string' || !Array.isArray(baseline.retainedIds)) {
+      throw new Error('Data batas awal pengajuan tidak valid.');
+    }
+    const startedAt = Date.parse(baseline.startedAt);
+    if (!Number.isFinite(startedAt)) throw new Error('Waktu batas awal pengajuan tidak valid.');
+
+    const retainedIds = new Set(baseline.retainedIds.map(String));
+    const excludedIds = new Set((baseline.excludedIds || []).map(String));
+    const olderRecords = records
+      .filter((record) => record && record.id &&
+        Date.parse(record.submittedAt || '') < startedAt &&
+        !retainedIds.has(String(record.id)) &&
+        !excludedIds.has(String(record.id)))
+      .slice()
+      .sort((left, right) => String(right.submittedAt || '').localeCompare(String(left.submittedAt || '')));
+    const additionalRetained = olderRecords.slice(0, Math.max(0, 8 - retainedIds.size));
+    additionalRetained.forEach((record) => retainedIds.add(String(record.id)));
+    olderRecords.slice(additionalRetained.length).forEach((record) => excludedIds.add(String(record.id)));
+    if (additionalRetained.length || olderRecords.length > additionalRetained.length) {
+      baseline = {
+        ...baseline,
+        retainedIds: [...retainedIds],
+        excludedIds: [...excludedIds]
+      };
+      localStorage.setItem(baselineKey, JSON.stringify(baseline));
+    }
+
+    return records.filter((record) => {
+      if (!record || !record.id) return false;
+      if (excludedIds.has(String(record.id))) return false;
+      if (retainedIds.has(String(record.id))) return true;
+      const submittedAt = Date.parse(record.submittedAt || '');
+      return Number.isFinite(submittedAt) && submittedAt >= startedAt;
+    });
+  }
+
+  function getSubmissionCount(records) {
+    const retained = retainSubmissions(records);
+    const baseline = JSON.parse(localStorage.getItem('bmn-user-submission-baseline-v1') || 'null');
+    const baselineIds = new Set((baseline && baseline.retainedIds || []).map(String));
+    return 8 + retained.filter((record) => !baselineIds.has(String(record.id))).length;
+  }
+
+  window.BmnArchive = { createDocument, save, list, retainSubmissions, getSubmissionCount };
 })();

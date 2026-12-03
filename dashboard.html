@@ -1071,7 +1071,7 @@
       <div class="dialog-title"><div><h2 id="reportTitle">Laporan BMN</h2><p>Ringkasan inventaris dan aktivitas layanan.</p></div><button class="close-button" type="button" data-close aria-label="Tutup">×</button></div>
       <div class="report-summary">
         <div class="report-tile"><span>Total aset</span><strong>1.336</strong></div>
-        <div class="report-tile"><span>Sedang dipinjam</span><strong>86</strong></div>
+        <div class="report-tile"><span>Sedang dipinjam</span><strong id="reportLoanedTotal">0</strong></div>
         <div class="report-tile"><span>Pemeliharaan</span><strong>145</strong></div>
       </div>
       <p style="color:var(--muted);font-size:11px;line-height:1.6">Unduh ringkasan transaksi sebagai file CSV yang dapat dibuka dengan aplikasi spreadsheet.</p>
@@ -1250,12 +1250,12 @@
           ],
           samples: [
             { code: 'KDR-001', name: 'Toyota Innova Zenix', plate: 'B 1234 AB', location: 'Kantor Pusat', condition: 'Baik', status: 'Tersedia' },
-            { code: 'KDR-002', name: 'Toyota Avanza', plate: 'B 5678 CD', location: 'Kantor Pusat', condition: 'Baik', status: 'Dipinjam' },
+            { code: 'KDR-002', name: 'Toyota Avanza', plate: 'B 5678 CD', location: 'Kantor Pusat', condition: 'Baik', status: 'Tersedia' },
             { code: 'KDR-003', name: 'Mitsubishi Xpander', plate: 'B 9012 EF', location: 'Unit Operasional', condition: 'Baik', status: 'Tersedia' },
             { code: 'KDR-004', name: 'Toyota Hiace', plate: 'B 2345 GH', location: 'Unit Operasional', condition: 'Perlu Perawatan', status: 'Pemeliharaan' },
             { code: 'KDR-005', name: 'Isuzu Panther', plate: 'B 6789 IJ', location: 'Kantor Pusat', condition: 'Baik', status: 'Tersedia' }
           ],
-          fillStatuses: { Tersedia: 29, Dipinjam: 11, Pemeliharaan: 3 }
+          fillStatuses: { Tersedia: 40, Dipinjam: 0, Pemeliharaan: 3 }
         },
         ruangan: {
           title: 'Data Ruangan', subtitle: 'Kelola daftar ruangan dan ketersediaan fasilitas.', icon: '▦', codePrefix: 'RGN',
@@ -1277,13 +1277,13 @@
           ],
           samples: [
             { code: 'RGN-001', name: 'Ruang Rapat Utama', location: 'Gedung A Lantai 2', capacity: '30 orang', status: 'Tersedia' },
-            { code: 'RGN-002', name: 'Ruang Kepala Balai', location: 'Gedung A Lantai 1', capacity: '5 orang', status: 'Digunakan' },
+            { code: 'RGN-002', name: 'Ruang Kepala Balai', location: 'Gedung A Lantai 1', capacity: '5 orang', status: 'Tersedia' },
             { code: 'RGN-003', name: 'Ruang Server', location: 'Gedung B Lantai 1', capacity: '4 orang', status: 'Dalam Pemeliharaan' },
             { code: 'RGN-004', name: 'Ruang Pelatihan 1', location: 'Gedung C Lantai 1', capacity: '40 orang', status: 'Tersedia' },
-            { code: 'RGN-005', name: 'Ruang Pelatihan 2', location: 'Gedung C Lantai 2', capacity: '35 orang', status: 'Digunakan' },
+            { code: 'RGN-005', name: 'Ruang Pelatihan 2', location: 'Gedung C Lantai 2', capacity: '35 orang', status: 'Tersedia' },
             { code: 'RGN-006', name: 'Ruang Arsip', location: 'Gedung B Lantai 2', capacity: '8 orang', status: 'Tersedia' }
           ],
-          fillStatuses: { Tersedia: 15, Digunakan: 9, 'Dalam Pemeliharaan': 2 }
+          fillStatuses: { Tersedia: 24, Digunakan: 0, 'Dalam Pemeliharaan': 2 }
         },
         barang: {
           title: 'Data Barang', subtitle: 'Kelola inventaris barang milik negara.', icon: '◈', codePrefix: 'BRG',
@@ -1307,12 +1307,12 @@
           ],
           samples: [
             { code: 'BRG-0001', name: 'Laptop ASUS VivoBook', category: 'Elektronik', quantity: '25', unit: 'Unit', location: 'Ruang IT', status: 'Tersedia' },
-            { code: 'BRG-0002', name: 'Proyektor Epson EB-X500', category: 'Elektronik', quantity: '10', unit: 'Unit', location: 'Ruang Rapat', status: 'Dipinjam' },
+            { code: 'BRG-0002', name: 'Proyektor Epson EB-X500', category: 'Elektronik', quantity: '10', unit: 'Unit', location: 'Ruang Rapat', status: 'Tersedia' },
             { code: 'BRG-0003', name: 'Printer Canon iX6770', category: 'Elektronik', quantity: '8', unit: 'Unit', location: 'Ruang IT', status: 'Tersedia' },
             { code: 'BRG-0004', name: 'Meja Kerja', category: 'Perabot', quantity: '50', unit: 'Unit', location: 'Ruang Administrasi', status: 'Tersedia' },
             { code: 'BRG-0005', name: 'Kursi Kerja', category: 'Perabot', quantity: '100', unit: 'Unit', location: 'Ruang Administrasi', status: 'Rusak' }
           ],
-          fillStatuses: { Tersedia: 1099, Dipinjam: 124, Rusak: 22 }
+          fillStatuses: { Tersedia: 1223, Dipinjam: 0, Rusak: 22 }
         }
       };
       const inventoryFilters = {};
@@ -1320,6 +1320,22 @@
       let inventoryMode = 'add';
       let editingInventoryId = null;
       let inventoryRecords = JSON.parse(localStorage.getItem('bmn-inventory-v1') || '{}');
+      const inventoryLoanCleanupKey = 'bmn-inventory-loan-cleanup-v1';
+      if (localStorage.getItem(inventoryLoanCleanupKey) !== 'true') {
+        let inventoryChanged = false;
+        Object.keys(inventoryConfigs).forEach((entity) => {
+          if (!Array.isArray(inventoryRecords[entity])) return;
+          inventoryRecords[entity] = inventoryRecords[entity].map((record) => {
+            const generatedId = String(record.id || '').match(new RegExp(`^${entity}-(\\d+)$`));
+            if (!generatedId || Number(generatedId[1]) > inventoryConfigs[entity].total ||
+                !['Dipinjam', 'Digunakan'].includes(record.status)) return record;
+            inventoryChanged = true;
+            return { ...record, status: 'Tersedia' };
+          });
+        });
+        if (inventoryChanged) localStorage.setItem('bmn-inventory-v1', JSON.stringify(inventoryRecords));
+        localStorage.setItem(inventoryLoanCleanupKey, 'true');
+      }
       const loanPageSize = 5;
       let loanPageNumber = 1;
       let loanSearchQuery = '';
@@ -1448,12 +1464,22 @@
           [entity, getInventoryRecords(entity).length]
         ));
         const records = Object.keys(inventoryConfigs).flatMap((entity) => getInventoryRecords(entity));
+        const maintenance = records.filter((record) =>
+          ['Pemeliharaan', 'Dalam Pemeliharaan', 'Rusak'].includes(record.status)
+        ).length;
+        const inventoryLoaned = records.filter((record) =>
+          ['Dipinjam', 'Digunakan'].includes(record.status)
+        ).length;
+        const activeLoans = loans.filter((record) =>
+          ['Disetujui', 'Dipinjam'].includes(record.status)
+        ).length;
+        const loaned = Math.max(inventoryLoaned, activeLoans);
         const statusCounts = [
-          { label: 'Tersedia', value: records.filter((record) => record.status === 'Tersedia').length, color: '#2da47b', page: 'barang' },
-          { label: 'Dipinjam / Digunakan', value: records.filter((record) => ['Dipinjam', 'Digunakan'].includes(record.status)).length, color: '#2879d0', service: 'peminjaman' },
-          { label: 'Pemeliharaan / Rusak', value: records.filter((record) => ['Pemeliharaan', 'Dalam Pemeliharaan', 'Rusak'].includes(record.status)).length, color: '#f39426', page: 'kendaraan' }
+          { label: 'Tersedia', value: Math.max(0, records.length - loaned - maintenance), color: '#2da47b', page: 'barang' },
+          { label: 'Dipinjam / Digunakan', value: loaned, color: '#2879d0', service: 'peminjaman' },
+          { label: 'Pemeliharaan / Rusak', value: maintenance, color: '#f39426', page: 'kendaraan' }
         ];
-        return { totals, total: records.length, loaned: statusCounts[1].value, statusCounts };
+        return { totals, total: records.length, loaned, statusCounts };
       }
 
       function renderDashboardSummary() {
@@ -1462,6 +1488,7 @@
         document.getElementById('dashboardRoomTotal').textContent = `${numberFormat.format(summary.totals.ruangan)} Unit`;
         document.getElementById('dashboardGoodsTotal').textContent = `${numberFormat.format(summary.totals.barang)} Unit`;
         document.getElementById('dashboardLoanedTotal').textContent = `${numberFormat.format(summary.loaned)} Unit`;
+        document.getElementById('reportLoanedTotal').textContent = numberFormat.format(summary.loaned);
 
         const categories = [
           { entity: 'kendaraan', label: 'Kendaraan', value: summary.totals.kendaraan, color: '#174f95' },
@@ -1865,44 +1892,8 @@
         if (!isError) window.setTimeout(() => { archiveSyncStatus.hidden = true; }, 4000);
       }
 
-      function createSampleLoans() {
-        const samples = [
-          ['PJ-2024-0015', 'kendaraan', 'Andi Pratama', 'Biro Humas', '2024-11-04', '2024-11-08', 'Disetujui', 'Toyota Innova Zenix'],
-          ['PJ-2024-0014', 'barang', 'Siti Rahma', 'Pusdatin', '2024-11-03', '2024-11-05', 'Dipinjam', 'Proyektor Epson EB-X500'],
-          ['PJ-2024-0013', 'kendaraan', 'Budi Santoso', 'Biro Keuangan', '2024-11-01', '2024-11-04', 'Menunggu', 'Toyota Avanza'],
-          ['PJ-2024-0012', 'barang', 'Dewi Lestari', 'Pusdiklat', '2024-10-31', '2024-11-02', 'Dikembalikan', 'Laptop ASUS VivoBook'],
-          ['PJ-2024-0011', 'kendaraan', 'Rizky Maulana', 'Biro Umum', '2024-10-30', '2024-11-02', 'Disetujui', 'Mitsubishi Xpander']
-        ];
-        const records = samples.map(([number, entity, name, unit, startDate, returnDate, status, item], index) => ({
-          id: `sample-${index + 1}`, number, entity, name, unit, startDate, returnDate, status, item,
-          data: { nama: name, unit, merk: item, mulai: startDate, pengembalian: returnDate }
-        }));
-        const names = ['Nadia Putri', 'Fajar Pratama', 'Maya Sari', 'Agus Saputra', 'Rina Lestari', 'Dimas Hidayat', 'Tika Amelia', 'Rudi Hartono', 'Dewi Anggraini'];
-        const units = ['Biro Humas', 'Pusdatin', 'Biro Keuangan', 'Pusdiklat', 'Biro Umum'];
-        const vehicles = ['Toyota Innova', 'Toyota Avanza', 'Toyota Hiace', 'Mitsubishi Xpander'];
-        const goods = ['Laptop ASUS VivoBook', 'Proyektor Epson', 'Printer Canon', 'Kamera Dokumentasi'];
-        const rooms = ['Ruang Rapat Utama', 'Ruang Pelatihan 1'];
-        for (let index = 5; index < 32; index += 1) {
-          const entity = index < 14 ? 'kendaraan' : index < 30 ? 'barang' : 'ruangan';
-          const day = 30 - ((index - 5) % 25);
-          const startDay = String(day).padStart(2, '0');
-          const status = index < 30 ? 'Disetujui' : 'Menunggu';
-          const item = entity === 'kendaraan' ? vehicles[index % vehicles.length] : entity === 'barang' ? goods[index % goods.length] : rooms[index % rooms.length];
-          const startDate = `2024-11-${startDay}`;
-          const returnDate = `2024-11-${String(Math.min(30, Number(startDay) + 3)).padStart(2, '0')}`;
-          const name = names[index % names.length];
-          const unit = units[index % units.length];
-          records.push({
-            id: `sample-${index + 1}`, number: `PJ-2024-${String(index + 16).padStart(4, '0')}`,
-            entity, name, unit, startDate, returnDate, status, item,
-            data: { nama: name, unit, merk: item, mulai: startDate, pengembalian: returnDate }
-          });
-        }
-        return records;
-      }
-
       if (!Array.isArray(loans)) {
-        loans = createSampleLoans();
+        loans = [];
         localStorage.setItem('bmn-loans-v1', JSON.stringify(loans));
       } else {
         let statusesChanged = false;
@@ -1914,42 +1905,8 @@
         if (statusesChanged) localStorage.setItem('bmn-loans-v1', JSON.stringify(loans));
       }
 
-      function createSampleExtensions() {
-        return [
-          ['PP-2024-0008', 'PJ-2024-0015', 'Andi Pratama', 'kendaraan', 'Toyota Innova Zenix', '2024-11-08', '2024-11-12', 'Menunggu'],
-          ['PP-2024-0007', 'PJ-2024-0014', 'Siti Rahma', 'barang', 'Proyektor Epson EB-X500', '2024-11-05', '2024-11-08', 'Disetujui'],
-          ['PP-2024-0006', 'PJ-2024-0013', 'Budi Santoso', 'kendaraan', 'Toyota Avanza', '2024-11-04', '2024-11-07', 'Menunggu'],
-          ['PP-2024-0005', 'PJ-2024-0012', 'Dewi Lestari', 'barang', 'Laptop ASUS VivoBook', '2024-11-02', '2024-11-05', 'Ditolak'],
-          ['PP-2024-0004', 'PJ-2024-0011', 'Rizky Maulana', 'kendaraan', 'Mitsubishi Xpander', '2024-11-02', '2024-11-06', 'Disetujui'],
-          ['PP-2024-0003', 'PJ-2024-0010', 'Nadia Putri', 'barang', 'Printer Canon', '2024-11-01', '2024-11-04', 'Menunggu'],
-          ['PP-2024-0002', 'PJ-2024-0009', 'Fajar Pratama', 'ruangan', 'Ruang Rapat Utama', '2024-11-01', '2024-11-03', 'Menunggu'],
-          ['PP-2024-0001', 'PJ-2024-0008', 'Maya Sari', 'kendaraan', 'Toyota Hiace', '2024-11-01', '2024-11-05', 'Menunggu']
-        ].map(([number, loanNumber, name, entity, item, oldReturnDate, newReturnDate, status], index) => ({
-          id: `extension-sample-${index + 1}`,
-          number,
-          loanNumber,
-          loanId: loans.find((record) => record.number === loanNumber)?.id || '',
-          name,
-          entity,
-          item,
-          oldReturnDate,
-          newReturnDate,
-          status,
-          savedAt: new Date().toISOString(),
-          data: {
-            nomorPeminjaman: loanNumber,
-            namaPerpanjangan: name,
-            kendaraanPerpanjangan: item,
-            tanggalLama: oldReturnDate,
-            durasiTambahan: '3 hari',
-            tanggalBaru: newReturnDate,
-            alasanPerpanjangan: 'Kegiatan dinas masih berlangsung.'
-          }
-        }));
-      }
-
       if (!Array.isArray(extensions)) {
-        extensions = createSampleExtensions();
+        extensions = [];
         localStorage.setItem('bmn-extensions-v1', JSON.stringify(extensions));
       } else {
         let statusesChanged = false;
@@ -1961,50 +1918,25 @@
         if (statusesChanged) localStorage.setItem('bmn-extensions-v1', JSON.stringify(extensions));
       }
 
-      function createSampleReturns() {
-        return [
-          ['KB-2024-0010', 'PJ-2024-0015', 'Andi Pratama', 'barang', 'Laptop', '1 Unit', '2024-11-08', 'Diterima'],
-          ['KB-2024-0009', 'PJ-2024-0014', 'Siti Rahma', 'barang', 'Proyektor', '1 Unit', '2024-11-05', 'Diterima'],
-          ['KB-2024-0008', 'PJ-2024-0013', 'Budi Santoso', 'barang', 'Printer', '1 Unit', '2024-11-01', 'Diterima'],
-          ['KB-2024-0007', 'PJ-2024-0012', 'Dewi Lestari', 'barang', 'Meja Kerja', '1 Unit', '2024-10-28', 'Diproses'],
-          ['KB-2024-0006', 'PJ-2024-0011', 'Rizky Maulana', 'barang', 'Kursi', '2 Unit', '2024-10-25', 'Diterima']
-        ].map(([number, loanNumber, name, entity, item, quantity, returnDate, status], index) => {
-          const loan = loans.find((record) => record.number === loanNumber);
-          return {
-            id: `return-sample-${index + 1}`,
-            number,
-            loanId: loan?.id || '',
-            loanNumber,
-            entity,
-            name,
-            item,
-            quantity,
-            returnDate,
-            status,
-            savedAt: new Date().toISOString(),
-            data: {
-              nomorPeminjamanKembali: loanNumber,
-              namaPengembalian: name,
-              kendaraanPengembalian: item,
-              nopolPengembalian: `INV-BRG-${String(index + 1).padStart(4, '0')}`,
-              tanggalKembali: returnDate,
-              odometer: quantity.replace(/\D/g, ''),
-              bahanBakar: 'Baik',
-              kondisiKembali: 'Barang diterima dalam kondisi baik dan lengkap.',
-              catatanPengembalian: ''
-            }
-          };
-        });
-      }
-
       if (!Array.isArray(returns)) {
-        returns = createSampleReturns();
+        returns = [];
         localStorage.setItem('bmn-returns-v1', JSON.stringify(returns));
       } else {
         returns = returns.map((record) => ({
           ...record,
           status: returnStatuses.includes(record.status) ? record.status : 'Menunggu'
         }));
+      }
+
+      const demoTransactionCleanupKey = 'bmn-demo-transaction-cleanup-v1';
+      if (localStorage.getItem(demoTransactionCleanupKey) !== 'true') {
+        loans = loans.filter((record) => !/^sample-\d+$/.test(String(record.id || '')));
+        extensions = extensions.filter((record) => !/^extension-sample-\d+$/.test(String(record.id || '')));
+        returns = returns.filter((record) => !/^return-sample-\d+$/.test(String(record.id || '')));
+        localStorage.setItem('bmn-loans-v1', JSON.stringify(loans));
+        localStorage.setItem('bmn-extensions-v1', JSON.stringify(extensions));
+        localStorage.setItem('bmn-returns-v1', JSON.stringify(returns));
+        localStorage.setItem(demoTransactionCleanupKey, 'true');
       }
 
       function formatLoanDate(value) {
@@ -2424,6 +2356,7 @@
         localStorage.setItem('bmn-loans-v1', JSON.stringify(loans));
         renderLoans();
         renderDashboardRecentActivity();
+        renderDashboardSummary();
       }
 
       function createLoanFromForm(entity, data, sourceRecord = null, recordId = null, signature = '') {
@@ -2469,6 +2402,34 @@
           return;
         }
         if (!Array.isArray(submissions)) return;
+        submissions = window.BmnArchive.retainSubmissions(submissions);
+        const retainedSubmissionIds = new Set(submissions.map((submission) => String(submission.id)));
+        const previousLoanCount = loans.length;
+        const previousExtensionCount = extensions.length;
+        const previousReturnCount = returns.length;
+        loans = loans.filter((record) => {
+          const sourceId = String(record.sourceId || '');
+          const submissionId = String(record.archiveSubmissionId || '');
+          return (!sourceId.startsWith('user-') || retainedSubmissionIds.has(sourceId.slice('user-'.length))) &&
+            (!submissionId || retainedSubmissionIds.has(submissionId));
+        });
+        extensions = extensions.filter((record) => {
+          const id = String(record.id || '');
+          const submissionId = String(record.archiveSubmissionId || '');
+          const userId = id.startsWith('user-extension-') ? id.slice('user-extension-'.length) : '';
+          return (!userId || retainedSubmissionIds.has(userId)) &&
+            (!submissionId || retainedSubmissionIds.has(submissionId));
+        });
+        returns = returns.filter((record) => {
+          const id = String(record.id || '');
+          const submissionId = String(record.archiveSubmissionId || '');
+          const userId = id.startsWith('user-return-') ? id.slice('user-return-'.length) : '';
+          return (!userId || retainedSubmissionIds.has(userId)) &&
+            (!submissionId || retainedSubmissionIds.has(submissionId));
+        });
+        if (loans.length !== previousLoanCount) localStorage.setItem('bmn-loans-v1', JSON.stringify(loans));
+        if (extensions.length !== previousExtensionCount) localStorage.setItem('bmn-extensions-v1', JSON.stringify(extensions));
+        if (returns.length !== previousReturnCount) localStorage.setItem('bmn-returns-v1', JSON.stringify(returns));
         submissions.forEach((submission) => {
           if (!submission || !inventoryConfigs[submission.entity] || !submission.loan) return;
           const dashboardRecordId = String(submission.id || '').startsWith('dashboard-')
@@ -2540,6 +2501,7 @@
           if (submission.adminRecordId !== record.id) submission.adminRecordId = record.id;
         });
         localStorage.setItem('bmn-user-submissions-v1', JSON.stringify(submissions));
+        renderDashboardSummary();
       }
 
       async function syncRemoteSubmissions() {
@@ -2558,9 +2520,8 @@
               pdfUrls: { ...(local.pdfUrls || {}), ...(remote.pdfUrls || {}) }
             });
           });
-          const submissions = [...merged.values()].sort((left, right) =>
-            String(right.submittedAt || '').localeCompare(String(left.submittedAt || ''))
-          );
+          const submissions = window.BmnArchive.retainSubmissions([...merged.values()])
+            .sort((left, right) => String(right.submittedAt || '').localeCompare(String(left.submittedAt || '')));
           localStorage.setItem('bmn-user-submissions-v1', JSON.stringify(submissions));
           importUserSubmissions();
           renderDashboardRecentActivity();
@@ -3656,12 +3617,13 @@
         document.getElementById('signOutDialog').showModal();
       });
       document.getElementById('downloadReport').addEventListener('click', () => {
+        const summary = getDashboardSummary();
         const rows = [
           ['Jenis BMN', 'Jumlah', 'Status'],
           ['Kendaraan', '48', 'Inventaris'],
           ['Ruangan', '32', 'Inventaris'],
           ['Barang', '1250', 'Inventaris'],
-          ['Aset dipinjam', '86', 'Dalam peminjaman'],
+          ['Aset dipinjam', String(summary.loaned), 'Dalam peminjaman'],
           ['Pemeliharaan', '145', 'Pemeliharaan']
         ];
         const csv = rows.map((row) => row.map((cell) => `"${cell.replace(/"/g, '""')}"`).join(',')).join('\r\n');

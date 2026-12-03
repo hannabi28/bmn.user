@@ -142,9 +142,13 @@
       const readSubmissions = () => {
         const value = JSON.parse(localStorage.getItem('bmn-user-submissions-v1') || '[]');
         if (!Array.isArray(value)) throw new Error('Data pengajuan pengguna tidak valid.');
-        return value;
+        const retained = window.BmnArchive.retainSubmissions(value);
+        if (retained.length !== value.length) {
+          localStorage.setItem('bmn-user-submissions-v1', JSON.stringify(retained));
+        }
+        return retained;
       };
-      const updateCount = () => { document.getElementById('submissionCount').textContent = `${readSubmissions().length} Pengajuan`; };
+      const updateCount = () => { document.getElementById('submissionCount').textContent = `${window.BmnArchive.getSubmissionCount(readSubmissions())} Pengajuan`; };
       const saveSubmission = (documentData = {}, archiveDocument = null, archiveError = '', expectedArchiveType = '') => {
         const submissions = readSubmissions();  
         const existing = submissions.find((item) => item.id === loan.id);
